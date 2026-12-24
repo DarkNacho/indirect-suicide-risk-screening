@@ -1,5 +1,6 @@
 # Individual-level data must never enter this repository.
 datos.csv
+preguntas.csv
 *.sav
 *.xlsx
 .venv/

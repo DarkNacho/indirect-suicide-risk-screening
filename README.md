@@ -32,7 +32,9 @@ pip install -r requirements.txt
 python src/_cohort.py                    # replication check: must print 7 OK lines before anything else
 python src/e2_label_noise_robustness.py  # label-noise simulation; P1-E8 consumes its output
 python src/p1_experiments.py             # all experiments; writes to results/
+python src/short_form.py                 # 20-item short form: calibration and triage tiers
 python src/verify_item_coding.py         # checks each data column against its item content
+python -m pytest                         # tests of the short-form code
 ```
 
 `_cohort.py` is the single source of truth for ingestion, cleaning and partitioning. Its `verify()`

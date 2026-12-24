@@ -33,6 +33,7 @@ python src/_cohort.py                    # replication check: must print 7 OK li
 python src/e2_label_noise_robustness.py  # label-noise simulation; P1-E8 consumes its output
 python src/p1_experiments.py             # all experiments; writes to results/
 python src/short_form.py                 # 20-item short form: calibration and triage tiers
+python src/short_form_comparison.py      # 20-item short form against existing scales
 python src/verify_item_coding.py         # checks each data column against its item content
 python -m pytest                         # tests of the short-form code
 ```
@@ -70,6 +71,8 @@ src/
   questionnaire.py                variable dictionary and item wording
   p1_experiments.py               the ten reported experiments (E1–E10)
   e2_label_noise_robustness.py    label-noise injection; source of the robustness result
+  short_form.py                   20-item short form: calibration and triage tiers
+  short_form_comparison.py        short form against existing scales, paired bootstrap
   make_supplementary.py           generates the supplementary tables
   verify_item_coding.py           checks each data column against its item content
 results/                          aggregate outputs only; no individual-level data

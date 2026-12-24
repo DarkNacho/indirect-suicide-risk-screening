@@ -600,10 +600,10 @@
     "run_id": "S1",
     "title": "Calibration and triage tiers of the 20-item short form",
     "script": "src/short_form.py",
-    "script_sha256": "5f30d4992eefdec72e12437e5788b282dd68ce9944cd583d348fda78e8ca9e14",
+    "script_sha256": "38d7e3b45357db1e7a3d392d8331d4ffafbf565605a3ca3a14005fe4b7ead504",
     "seed": 42,
     "notes": "Decision D4. Same procedure and criteria as P1-E7 and P1-E10. Preliminary tiers: the hold-out has 88 cases and had already been used to compare subset sizes (D3).",
-    "timestamp_utc": "2026-12-24T14:37:38+00:00",
+    "timestamp_utc": "2026-12-24T14:42:11+00:00",
     "environment": {
       "python": "3.12.16",
       "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
@@ -737,6 +737,66 @@
       "Tiers 1+2 share flagged": {
         "value": 0.3333,
         "note": "95% CI 0.2922 to 0.3745"
+      }
+    }
+  },
+  {
+    "run_id": "S2",
+    "title": "20-item short form against existing scales",
+    "script": "src/short_form_comparison.py",
+    "script_sha256": "8c57f6d1d3782a14a849940eae7f0e5da8616e930eed71f5a62c56b27b1da208",
+    "seed": 42,
+    "notes": "Decision D5. Paired bootstrap on the hold-out. An interval including 0 does not establish equivalence.",
+    "timestamp_utc": "2026-12-24T14:43:25+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "src/short_form.py": "38d7e3b45357db1e7a3d392d8331d4ffafbf565605a3ca3a14005fe4b7ead504"
+    },
+    "outputs": {
+      "results/S2_comparison_performance.csv": {
+        "sha256": "62f713e8b1f70aa6f37b6e845ca85b20bbc2fe9b44cb97e41f218fb4f3acceca",
+        "bytes": 2793,
+        "description": "Performance of each alternative with 95% CI"
+      },
+      "results/S2_comparison_differences.csv": {
+        "sha256": "67e4dcb6969efa5e9a3b051b2cdde0fc8023dbc6be1620190661cc3d1007ac92",
+        "bytes": 2749,
+        "description": "Paired differences with 95% CI"
+      }
+    },
+    "findings": {
+      "delta AUC vs PHQ-8 + GAD-7, items": {
+        "value": 0.0189,
+        "note": "primary; 95% CI 0.0003 to 0.0383"
+      },
+      "delta AUC vs PHQ-8 + GAD-7 + BHS, totals": {
+        "value": -0.0045,
+        "note": "primary; 95% CI -0.0239 to 0.0138"
+      },
+      "delta AUC vs PHQ-8 + GAD-7, totals": {
+        "value": 0.0297,
+        "note": "secondary; 95% CI 0.0058 to 0.0530"
+      },
+      "delta AUC vs BHS, total": {
+        "value": 0.0384,
+        "note": "secondary; 95% CI 0.0009 to 0.0784"
+      },
+      "delta AUC vs Seven scales, totals": {
+        "value": -0.0178,
+        "note": "secondary; 95% CI -0.0365 to -0.0001"
       }
     }
   }

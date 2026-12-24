@@ -63,14 +63,14 @@ def top_items(X_train, y_train, k=N_ITEMS):
     return list(ranked.index[:k])
 
 
-def fit_and_predict(X_train, y_train, X_test, items):
+def fit_and_predict(X_train, y_train, X_test, items, classifier=new_classifier):
     """Raw and calibrated hold-out probabilities, plus calibrated out-of-fold ones on training."""
     scaler = StandardScaler().fit(X_train[items])
     A_train, A_test = scaler.transform(X_train[items]), scaler.transform(X_test[items])
-    raw = new_classifier().fit(A_train, y_train)
+    raw = classifier().fit(A_train, y_train)
 
     def calibrated():
-        return CalibratedClassifierCV(estimator=new_classifier(), method="isotonic", cv=CV_FOLDS)
+        return CalibratedClassifierCV(estimator=classifier(), method="isotonic", cv=CV_FOLDS)
 
     return {"raw": raw.predict_proba(A_test)[:, 1],
             "calibrated": calibrated().fit(A_train, y_train).predict_proba(A_test)[:, 1],
@@ -120,18 +120,24 @@ def model_metrics(y, p):
 
 
 # ------------------------------------------------------------ triage tiers
-def derive_cutpoints(y, p):
-    """Lowest cut with precision >= 0.80 and highest cut with recall >= 0.90."""
-    def first(grid, criterion):
-        for t in grid:
-            if criterion((p >= t).astype(int)):
-                return float(t)
-        raise ValueError("No cut-point meets the prespecified criterion; it is not relaxed.")
+def _first_cut(grid, p, criterion):
+    for t in grid:
+        if criterion((p >= t).astype(int)):
+            return float(t)
+    raise ValueError("No cut-point meets the prespecified criterion; it is not relaxed.")
 
-    t1 = first(np.arange(0.01, 1.0, 0.01),
-               lambda f: precision_score(y, f, zero_division=0) >= TIER1_MIN_PRECISION)
-    t2 = first(np.arange(0.99, 0.0, -0.01),
-               lambda f: recall_score(y, f, zero_division=0) >= TIER2_MIN_RECALL)
+
+def sensitivity_cut(y, p):
+    """Highest cut with recall >= 0.90: the boundary above which the protocol flags."""
+    return _first_cut(np.arange(0.99, 0.0, -0.01), p,
+                      lambda f: recall_score(y, f, zero_division=0) >= TIER2_MIN_RECALL)
+
+
+def derive_cutpoints(y, p):
+    """Lowest cut with precision >= 0.80, and the sensitivity cut."""
+    t1 = _first_cut(np.arange(0.01, 1.0, 0.01), p,
+                    lambda f: precision_score(y, f, zero_division=0) >= TIER1_MIN_PRECISION)
+    t2 = sensitivity_cut(y, p)
     if t2 >= t1:
         raise ValueError(f"Tiers are not ordered: tier 2 cut {t2:.2f} >= tier 1 cut {t1:.2f}.")
     return t1, t2

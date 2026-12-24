@@ -35,6 +35,7 @@ python src/p1_experiments.py             # all experiments; writes to results/
 python src/short_form.py                 # 20-item short form: calibration and triage tiers
 python src/short_form_comparison.py      # 20-item short form against existing scales
 python src/short_form_nested_cut.py      # sensitivity of the short-form cut-points
+python src/short_form_size.py            # subset size, cross-validated inside training
 python src/verify_item_coding.py         # checks each data column against its item content
 python -m pytest                         # tests of the short-form code
 ```
@@ -75,6 +76,7 @@ src/
   short_form.py                   20-item short form: calibration and triage tiers
   short_form_comparison.py        short form against existing scales, paired bootstrap
   short_form_nested_cut.py        cut-points with the items chosen inside each fold
+  short_form_size.py              subset sizes 15 to 30, cross-validated inside training
   make_supplementary.py           generates the supplementary tables
   verify_item_coding.py           checks each data column against its item content
 results/                          aggregate outputs only; no individual-level data

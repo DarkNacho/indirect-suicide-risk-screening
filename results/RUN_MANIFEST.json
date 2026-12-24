@@ -879,5 +879,108 @@
         "note": "95% CI 0.8000 to 0.9383"
       }
     }
+  },
+  {
+    "run_id": "S4",
+    "title": "Subset size by cross-validation inside training",
+    "script": "src/short_form_size.py",
+    "script_sha256": "13df7d5188818447a5993406d47898a065675e840915c286598ad95e765ee096",
+    "seed": 42,
+    "notes": "Decisions D3 and D7. A check on the pragmatic choice of 20 items; the hold-out is not used.",
+    "timestamp_utc": "2026-12-24T14:53:09+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "src/short_form.py": "01c182cfb9ae8a9fb9f1b0547c9e14413159ef20203b08ab26f5ce78506109f6"
+    },
+    "outputs": {
+      "results/S4_size_cross_validation.csv": {
+        "sha256": "22217015cee6bf06189a0022636c3d998bca1f8bbb941f92696acd0558b796bd",
+        "bytes": 2086,
+        "description": "Cross-validated performance by subset size"
+      }
+    },
+    "findings": {
+      "AUC, items = All 108": {
+        "value": 0.9193,
+        "note": "minus 20 items: +0.0012 (-0.0010 to +0.0034)"
+      },
+      "AUC, items = 15": {
+        "value": 0.9159,
+        "note": "minus 20 items: -0.0022 (-0.0056 to +0.0013)"
+      },
+      "AUC, items = 16": {
+        "value": 0.9167,
+        "note": "minus 20 items: -0.0014 (-0.0045 to +0.0017)"
+      },
+      "AUC, items = 17": {
+        "value": 0.9171,
+        "note": "minus 20 items: -0.0010 (-0.0038 to +0.0018)"
+      },
+      "AUC, items = 18": {
+        "value": 0.9175,
+        "note": "minus 20 items: -0.0005 (-0.0025 to +0.0014)"
+      },
+      "AUC, items = 19": {
+        "value": 0.9178,
+        "note": "minus 20 items: -0.0002 (-0.0019 to +0.0014)"
+      },
+      "AUC, items = 20": {
+        "value": 0.9181,
+        "note": "minus 20 items: +0.0000 (+0.0000 to +0.0000)"
+      },
+      "AUC, items = 21": {
+        "value": 0.9187,
+        "note": "minus 20 items: +0.0007 (-0.0008 to +0.0021)"
+      },
+      "AUC, items = 22": {
+        "value": 0.9188,
+        "note": "minus 20 items: +0.0007 (-0.0013 to +0.0026)"
+      },
+      "AUC, items = 23": {
+        "value": 0.9187,
+        "note": "minus 20 items: +0.0006 (-0.0015 to +0.0027)"
+      },
+      "AUC, items = 24": {
+        "value": 0.9191,
+        "note": "minus 20 items: +0.0010 (-0.0010 to +0.0030)"
+      },
+      "AUC, items = 25": {
+        "value": 0.919,
+        "note": "minus 20 items: +0.0009 (-0.0011 to +0.0029)"
+      },
+      "AUC, items = 26": {
+        "value": 0.9192,
+        "note": "minus 20 items: +0.0011 (-0.0010 to +0.0031)"
+      },
+      "AUC, items = 27": {
+        "value": 0.9192,
+        "note": "minus 20 items: +0.0011 (-0.0011 to +0.0033)"
+      },
+      "AUC, items = 28": {
+        "value": 0.9193,
+        "note": "minus 20 items: +0.0012 (-0.0009 to +0.0033)"
+      },
+      "AUC, items = 29": {
+        "value": 0.9193,
+        "note": "minus 20 items: +0.0012 (-0.0010 to +0.0033)"
+      },
+      "AUC, items = 30": {
+        "value": 0.9192,
+        "note": "minus 20 items: +0.0011 (-0.0010 to +0.0032)"
+      }
+    }
   }
 ]

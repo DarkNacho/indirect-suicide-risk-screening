@@ -63,6 +63,14 @@ def top_items(X_train, y_train, k=N_ITEMS):
     return list(ranked.index[:k])
 
 
+def fit_calibrated(X_train, y_train, X_new, items):
+    """Isotonic-calibrated probabilities for `X_new` from a model fitted on `X_train`."""
+    scaler = StandardScaler().fit(X_train[items])
+    model = CalibratedClassifierCV(estimator=new_classifier(), method="isotonic", cv=CV_FOLDS)
+    return model.fit(scaler.transform(X_train[items]), y_train).predict_proba(
+        scaler.transform(X_new[items]))[:, 1]
+
+
 def fit_and_predict(X_train, y_train, X_test, items, classifier=new_classifier):
     """Raw and calibrated hold-out probabilities, plus calibrated out-of-fold ones on training."""
     scaler = StandardScaler().fit(X_train[items])

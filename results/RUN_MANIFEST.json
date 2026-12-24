@@ -799,5 +799,85 @@
         "note": "secondary; 95% CI -0.0365 to -0.0001"
       }
     }
+  },
+  {
+    "run_id": "S3",
+    "title": "Short-form cut-points with the items chosen inside each fold",
+    "script": "src/short_form_nested_cut.py",
+    "script_sha256": "2e301ab42915dbe550ccbd331fc76e268ff4c2720c098e4f17702cb9cd298f03",
+    "seed": 42,
+    "notes": "Decision D6. Sensitivity analysis; does not replace S1.",
+    "timestamp_utc": "2026-12-24T14:51:02+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "src/short_form.py": "01c182cfb9ae8a9fb9f1b0547c9e14413159ef20203b08ab26f5ce78506109f6"
+    },
+    "outputs": {
+      "results/S3_nested_cutpoints.csv": {
+        "sha256": "afec72a5abc282b8684ad8817afb0b207504b65e0cf91306fa9d5dbd1fc4559a",
+        "bytes": 267,
+        "description": "Cut-points under both ways of choosing the items"
+      },
+      "results/S3_nested_triage_tiers.csv": {
+        "sha256": "ef865db8a4c12eedf7415e33be1d2e79c8bc29c45ee912ea7f52bef6dc48d2ea",
+        "bytes": 2031,
+        "description": "Hold-out triage tiers under both sets of cut-points"
+      }
+    },
+    "findings": {
+      "Whole training (S1): OOF AUC": {
+        "value": 0.9142,
+        "note": ""
+      },
+      "Whole training (S1): Cut tier 1": {
+        "value": 0.72,
+        "note": ""
+      },
+      "Whole training (S1): Cut tier 2": {
+        "value": 0.14,
+        "note": ""
+      },
+      "Whole training (S1): Training recall at the S1 cut": {
+        "value": 0.9024,
+        "note": ""
+      },
+      "Inside each fold: OOF AUC": {
+        "value": 0.9065,
+        "note": ""
+      },
+      "Inside each fold: Cut tier 1": {
+        "value": 0.75,
+        "note": ""
+      },
+      "Inside each fold: Cut tier 2": {
+        "value": 0.1,
+        "note": ""
+      },
+      "Inside each fold: Training recall at the S1 cut": {
+        "value": 0.878,
+        "note": ""
+      },
+      "Whole training (S1): hold-out recall": {
+        "value": 0.8523,
+        "note": "95% CI 0.7753 to 0.9196"
+      },
+      "Inside each fold: hold-out recall": {
+        "value": 0.875,
+        "note": "95% CI 0.8000 to 0.9383"
+      }
+    }
   }
 ]

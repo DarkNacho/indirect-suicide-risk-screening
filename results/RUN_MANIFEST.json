@@ -1082,5 +1082,62 @@
         "note": ""
       }
     }
+  },
+  {
+    "run_id": "M3",
+    "title": "Worked example with a fictitious profile",
+    "script": "src/case_explanations.py",
+    "script_sha256": "361a7adb69e15ca152720daa5555c89464592a91711fcd4f86691878bbda5ae0",
+    "seed": 42,
+    "notes": "Decision D9. The profile is invented; it is not evidence of performance.",
+    "timestamp_utc": "2026-12-24T15:52:08+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "src/short_form.py": "01c182cfb9ae8a9fb9f1b0547c9e14413159ef20203b08ab26f5ce78506109f6",
+      "results/S1_short_form_triage_tiers.csv": "349280f3af47762f75511702649bb7f08065b71eee9b015d6e76833396527d87"
+    },
+    "outputs": {
+      "results/M3_fictitious_profile.csv": {
+        "sha256": "e4ace51fed407201b4289e05236896b9d45bff6bd8372be450a0fd58f2e540e7",
+        "bytes": 1841,
+        "description": "Answers and contributions of the fictitious profile"
+      },
+      "results/M3_fictitious_profile.png": {
+        "sha256": "6490fba71bba0aeeb6bdf0806e675a6977f15001395488974983f9ccd85a00fe",
+        "bytes": 136439,
+        "description": "Figure for the manuscript"
+      }
+    },
+    "findings": {
+      "base": {
+        "value": -0.9321,
+        "note": ""
+      },
+      "log_odds": {
+        "value": -0.4198,
+        "note": ""
+      },
+      "p_calibrated": {
+        "value": 0.1369,
+        "note": ""
+      },
+      "alert_level": {
+        "value": "3: Standard",
+        "note": ""
+      }
+    }
   }
 ]

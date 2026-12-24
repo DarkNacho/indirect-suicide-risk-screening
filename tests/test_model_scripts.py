@@ -46,11 +46,25 @@ def test_T1_changed_published_values_are_detected():
         O.largest_difference(a, a.iloc[:2])
 
 
-def test_T1_case_selection():
-    y, p = np.array([1, 1, 0, 0, 0]), np.array([0.9, 0.7, 0.52, 0.2, 0.1])
-    assert E.pick_cases(y, p) == {"A": 0, "B": 2, "C": 4}
+def test_T1_profile_follows_the_registered_rule():
+    train = pd.DataFrame({"phq9_1_0": [0, 1, 3], "rps_5_0": [0, 2, 4], "rps_6_0": [0, 2, 4],
+                          "beck_2_0": [0, 0, 1], "tto_previo": [0, 1, 2]})
+    assert E.build_profile(train).iloc[0].to_dict() == {
+        "phq9_1_0": 3, "rps_5_0": 4, "rps_6_0": 0, "beck_2_0": 0, "tto_previo": 1}
     with pytest.raises(ValueError):
-        E.pick_cases(np.zeros(5, int), p)
+        E.build_profile(train.assign(phq9_1_0=[0, 1, 2]))
+
+
+def test_T1_alert_level_boundaries():
+    levels = [E.alert_level(p, 0.72, 0.14) for p in (0.72, 0.7199, 0.14, 0.1399)]
+    assert [x[0] for x in levels] == ["1", "2", "2", "3"]
+
+
+def test_T1_bars_keep_the_total():
+    table = pd.read_csv(E.OUT)
+    shown = E.bars(table)
+    assert len(table) == 20 and len(shown) == 7
+    assert shown["Contribution"].sum() == pytest.approx(table["Contribution"].sum())
 
 
 def test_T1_contributions_add_up_to_the_prediction():

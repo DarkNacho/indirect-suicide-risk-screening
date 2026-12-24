@@ -4,4 +4,6 @@ scipy>=1.13
 scikit-learn>=1.5
 statsmodels>=0.14
 matplotlib>=3.8
+xgboost>=3.0
+shap>=0.50
 pytest>=8.0

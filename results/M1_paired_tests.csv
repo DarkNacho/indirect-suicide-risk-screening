@@ -1,0 +1,3 @@
+Contrast,Metric,p,Bonferroni alpha
+SVM minus Logistic Regression,F2,0.5064,0.025
+Random Forest minus Logistic Regression,F2,0.6714,0.025

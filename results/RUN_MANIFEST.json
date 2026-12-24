@@ -941,13 +941,105 @@
     }
   },
   {
+    "run_id": "M1",
+    "title": "Comparison of the six algorithms",
+    "script": "src/model_comparison.py",
+    "script_sha256": "6ea8748212e190af26564ee86cffca10b380f3437be53817bb2a5ea9ebd9ee17",
+    "seed": 42,
+    "notes": "Decision D8. Hyperparameters fixed; the Bayesian search is not repeated.",
+    "timestamp_utc": "2026-12-24T15:31:59+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "results/best_hyperparameters.json": "c5ee712565fcbfc721dc00f819a12fa0b1928fb939a79314dca2b163d53f7d73"
+    },
+    "outputs": {
+      "results/M1_model_comparison.csv": {
+        "sha256": "176e557b6c1e9b782dc0b4ecfd2e5d7e24336ec9149b92d302e1fc5c550c4f07",
+        "bytes": 1726,
+        "description": "Hold-out performance with 95% CI"
+      },
+      "results/M1_paired_tests.csv": {
+        "sha256": "924bc35e3090ce4c2ad7111931f283d7e95e8b747bb27276a700ddcfdbdacff2",
+        "bytes": 137,
+        "description": "Paired bootstrap tests on F2"
+      },
+      "results/M1_cross_validation.csv": {
+        "sha256": "33e9f8a17a9bdbe668a667166f372d9cf9286b71ea4a7be445d0722a3519c567",
+        "bytes": 837,
+        "description": "Five-fold cross-validation in training"
+      }
+    },
+    "findings": {
+      "p, SVM minus Logistic Regression": {
+        "value": 0.5064,
+        "note": "F2, paired bootstrap"
+      },
+      "p, Random Forest minus Logistic Regression": {
+        "value": 0.6714,
+        "note": "F2, paired bootstrap"
+      }
+    }
+  },
+  {
+    "run_id": "M2",
+    "title": "Odds ratios of the retained variables",
+    "script": "src/odds_ratios.py",
+    "script_sha256": "d7a368cc51fe6c20b3ca6feb604cc61347f51dd8eddc8fb2262faa267fbe5fdb",
+    "seed": 42,
+    "notes": "Decision D8.",
+    "timestamp_utc": "2026-12-24T15:33:07+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "results/selected_features_with_odds_ratios.csv": "ba6abbdd1b59e6fbb2b2a7279d592146a6b29e40a4e6312f4b17948fd5213278"
+    },
+    "outputs": {
+      "results/M2_odds_ratios.csv": {
+        "sha256": "6647cca12f7f6947538e5ef5a3d02849e3506049f6f0933fd678cbcab6594601",
+        "bytes": 3124,
+        "description": "Odds ratios with 95% CI"
+      }
+    },
+    "findings": {
+      "largest difference from the published file": {
+        "value": "4.4e-16",
+        "note": ""
+      }
+    }
+  },
+  {
     "run_id": "SUPPL",
     "title": "Generation of the supplementary tables",
     "script": "src/make_supplementary.py",
-    "script_sha256": "b70d97100ea161c258e9ab49e3809f76b3af96f41fa1304992a8557e2d8f66ca",
+    "script_sha256": "aac5e1edc77244d62c7b2e0b70e5059f9ef929228e4b2086429fabd9fc602632",
     "seed": 42,
     "notes": "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors with bootstrap selection frequency added.",
-    "timestamp_utc": "2026-12-24T15:13:01+00:00",
+    "timestamp_utc": "2026-12-24T15:34:34+00:00",
     "environment": {
       "python": "3.12.16",
       "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
@@ -970,11 +1062,12 @@
       "results/S3_nested_cutpoints.csv": "afec72a5abc282b8684ad8817afb0b207504b65e0cf91306fa9d5dbd1fc4559a",
       "results/S3_nested_triage_tiers.csv": "ef865db8a4c12eedf7415e33be1d2e79c8bc29c45ee912ea7f52bef6dc48d2ea",
       "results/S4_size_cross_validation.csv": "22217015cee6bf06189a0022636c3d998bca1f8bbb941f92696acd0558b796bd",
+      "results/M1_cross_validation.csv": "33e9f8a17a9bdbe668a667166f372d9cf9286b71ea4a7be445d0722a3519c567",
       "src/questionnaire.py": "72005c5dd0174525933cac8558ce57e74ede516233a61069d884691f34c8666f"
     },
     "outputs": {
       "../paper/psych-assessment/supplementary.tex": {
-        "sha256": "66adbd45ca009097be681499f04e6365d2a7c229d49c2131e0d54f7a9952c4c7",
+        "sha256": "844a683da0eb221b7d480ea8e9e9aaa528d1dfcda50e1d6d96eadac3dee252b1",
         "bytes": 21775,
         "description": "Supplementary tables"
       }

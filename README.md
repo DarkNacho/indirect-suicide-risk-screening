@@ -32,6 +32,9 @@ pip install -r requirements.txt
 python src/_cohort.py                    # replication check: must print 7 OK lines before anything else
 python src/e2_label_noise_robustness.py  # label-noise simulation; P1-E8 consumes its output
 python src/p1_experiments.py             # all experiments; writes to results/
+python src/model_comparison.py           # six algorithms: hold-out, paired tests, cross-validation
+python src/odds_ratios.py                # odds ratios; fails if the published values are not reproduced
+python src/case_explanations.py          # three illustrative cases; prints only, writes nothing
 python src/short_form.py                 # 20-item short form: calibration and triage tiers
 python src/short_form_comparison.py      # 20-item short form against existing scales
 python src/short_form_nested_cut.py      # sensitivity of the short-form cut-points
@@ -75,6 +78,9 @@ src/
   questionnaire.py                variable dictionary and item wording
   p1_experiments.py               the ten reported experiments (E1–E10)
   e2_label_noise_robustness.py    label-noise injection; source of the robustness result
+  model_comparison.py             comparison of the six algorithms
+  odds_ratios.py                  odds ratios of the variables retained by the L1 model
+  case_explanations.py            Shapley contributions of three cases (printed, never saved)
   short_form.py                   20-item short form: calibration and triage tiers
   short_form_comparison.py        short form against existing scales, paired bootstrap
   short_form_nested_cut.py        cut-points with the items chosen inside each fold

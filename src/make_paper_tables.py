@@ -130,7 +130,29 @@ def comparison_table():
                 comparison_rows(ALTERNATIVE, perf, diff), note, True)
 
 
-TABLES = {"short-form-items.tex": items_table, "triage-tiers.tex": short_form_tiers,
+def benchmark_table():
+    t = pd.read_csv("results/M1_model_comparison.csv")
+    names = {"SVM": "SVM (Sigmoid)", "Logistic Regression": "Logistic Regression ($L_1$)"}
+    rows = []
+    for _, r in t.iterrows():
+        cells = [names.get(r["Model"], r["Model"]), f"{r['Precision']:.3f}"]
+        cells += [f"{r[m]:.3f} [{r[f'{m} CI95 low']:.3f}, {r[f'{m} CI95 high']:.3f}]"
+                  for m in ("Recall", "F2", "AUC", "PR AUC")]
+        cells += [str(r["TP"]), str(r["FP"])]
+        if r["Model"] == "Logistic Regression":
+            cells = [rf"\textbf{{{c}}}" for c in cells]
+        rows.append(" & ".join(cells))
+    note = (r"$N=462$. Brackets contain non-parametric 95\% bootstrap confidence intervals (10,000 "
+            r"iterations). The selected model is shown in bold. AUC = area under the receiver operating "
+            r"characteristic curve; PR AUC = area under the precision-recall curve; TP = true positives; "
+            r"FP = false positives, both at the default classification threshold.")
+    return wrap("Supervised classification performance on the hold-out set", "tab:supervised_benchmark",
+                "lccccccc", r"\textbf{Model} & \textbf{Precision} & \textbf{Recall [95\% CI]} & "
+                r"\textbf{$F_2$ [95\% CI]} & \textbf{AUC [95\% CI]} & \textbf{PR AUC [95\% CI]} & "
+                r"\textbf{TP} & \textbf{FP}", rows, note, True)
+
+
+TABLES = {"benchmark.tex": benchmark_table, "short-form-items.tex": items_table, "triage-tiers.tex": short_form_tiers,
           "comparison.tex": comparison_table}
 
 

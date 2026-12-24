@@ -333,13 +333,12 @@ def build():
       r"validation procedures in the main text. Values are mean $\pm$ SD across folds.")
     A(r"\begin{center}\small\begin{tabular}{@{}lccc@{}}\toprule")
     A(r"\textbf{Model} & \textbf{Recall} & \textbf{$F_2$-Score} & \textbf{PR AUC} \\ \midrule")
-    for m, r1, r2, r3 in [(r"\textbf{Logistic Regression ($L_1$)}", "0.902 \\pm 0.034", "0.798 \\pm 0.032", "0.731 \\pm 0.025"),
-                          ("Random Forest", "0.893 \\pm 0.025", "0.787 \\pm 0.022", "0.714 \\pm 0.036"),
-                          ("SVM", "0.878 \\pm 0.034", "0.783 \\pm 0.037", "0.727 \\pm 0.039"),
-                          ("XGBoost", "0.859 \\pm 0.039", "0.780 \\pm 0.037", "0.739 \\pm 0.034"),
-                          ("Gradient Boosting", "0.615 \\pm 0.024", "0.629 \\pm 0.022", "0.695 \\pm 0.023"),
-                          ("KNN", "0.541 \\pm 0.084", "0.559 \\pm 0.074", "0.586 \\pm 0.038")]:
-        A(f"{m} & ${r1}$ & ${r2}$ & ${r3}$ \\\\")
+    for _, r_ in pd.read_csv("results/M1_cross_validation.csv").iterrows():
+        name = r_["Model"]
+        if name == "Logistic Regression":
+            name = r"\textbf{Logistic Regression ($L_1$)}"
+        A(f"{name} & " + " & ".join(f"${r_[f'{m} Mean']:.3f} \\pm {r_[f'{m} Std']:.3f}$"
+                                    for m in ("Recall", "F2", "PR AUC")) + r" \\")
     A(r"\bottomrule\end{tabular}\end{center}")
 
     A(r"\newpage\section*{Supplementary Figure S1: Robustness to label noise}")
@@ -389,7 +388,7 @@ if __name__ == "__main__":
              "results/P1E10_triage_thresholds.csv", "results/S1_short_form_calibration.csv",
              "results/S2_comparison_differences.csv", "results/S3_nested_cutpoints.csv",
              "results/S3_nested_triage_tiers.csv", "results/S4_size_cross_validation.csv",
-             "src/questionnaire.py"],
+             "results/M1_cross_validation.csv", "src/questionnaire.py"],
             "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors "
             "with bootstrap selection frequency added.")
     miss, n = build()

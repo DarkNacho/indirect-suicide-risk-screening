@@ -1033,13 +1033,13 @@
     }
   },
   {
-    "run_id": "SUPPL",
-    "title": "Generation of the supplementary tables",
-    "script": "src/make_supplementary.py",
-    "script_sha256": "aac5e1edc77244d62c7b2e0b70e5059f9ef929228e4b2086429fabd9fc602632",
+    "run_id": "S5",
+    "title": "Coding of the answer don't know in the family-history questions",
+    "script": "src/unknown_answer_coding.py",
+    "script_sha256": "44f251eebc4bca189dbc066d17bc72689141d0f7537ff08f9c1a1d577fe2b069",
     "seed": 42,
-    "notes": "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors with bootstrap selection frequency added.",
-    "timestamp_utc": "2026-12-24T15:34:34+00:00",
+    "notes": "Decision D10. Sensitivity analysis inside training; the published model does not change. The items were chosen on the whole training partition, so the AUC values are optimistic and only their differences are of interest.",
+    "timestamp_utc": "2026-12-24T16:18:09+00:00",
     "environment": {
       "python": "3.12.16",
       "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
@@ -1053,33 +1053,44 @@
       }
     },
     "inputs": {
-      "results/selected_features_with_odds_ratios.csv": "ba6abbdd1b59e6fbb2b2a7279d592146a6b29e40a4e6312f4b17948fd5213278",
-      "results/P1E4_selection_stability.csv": "e336474c7d000dcfe39762baad391da594ff8c22e202456b4a52dd4ae14e682f",
-      "results/P1E7_calibration_advanced.csv": "d809a96aba41d16de7809daa999b1fbf1be9b2e21adaa9f6705327b6d50bf79f",
-      "results/P1E10_triage_thresholds.csv": "e5fe51eba75eaaba8c96a2c0f9c01c64e2e621cbe4db955b991dc0147e07cd6b",
-      "results/S1_short_form_calibration.csv": "77a5ae0bb0cc98b5e6e10932839cf11674c1553b80bddf89965b3cc25219b8bb",
-      "results/S2_comparison_differences.csv": "67e4dcb6969efa5e9a3b051b2cdde0fc8023dbc6be1620190661cc3d1007ac92",
-      "results/S3_nested_cutpoints.csv": "afec72a5abc282b8684ad8817afb0b207504b65e0cf91306fa9d5dbd1fc4559a",
-      "results/S3_nested_triage_tiers.csv": "ef865db8a4c12eedf7415e33be1d2e79c8bc29c45ee912ea7f52bef6dc48d2ea",
-      "results/S4_size_cross_validation.csv": "22217015cee6bf06189a0022636c3d998bca1f8bbb941f92696acd0558b796bd",
-      "results/M1_cross_validation.csv": "33e9f8a17a9bdbe668a667166f372d9cf9286b71ea4a7be445d0722a3519c567",
-      "src/questionnaire.py": "72005c5dd0174525933cac8558ce57e74ede516233a61069d884691f34c8666f"
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "src/short_form.py": "01c182cfb9ae8a9fb9f1b0547c9e14413159ef20203b08ab26f5ce78506109f6",
+      "src/short_form_size.py": "13df7d5188818447a5993406d47898a065675e840915c286598ad95e765ee096"
     },
     "outputs": {
-      "../paper/psych-assessment/supplementary.tex": {
-        "sha256": "844a683da0eb221b7d480ea8e9e9aaa528d1dfcda50e1d6d96eadac3dee252b1",
-        "bytes": 21775,
-        "description": "Supplementary tables"
+      "results/S5_family_death_answers.csv": {
+        "sha256": "0dc33451850a52b9f7724258fddd8006a48d1272e0060c75fa3d1928d1cc1e95",
+        "bytes": 125,
+        "description": "Answers to the question on death by suicide in the family"
+      },
+      "results/S5_family_death_coding.csv": {
+        "sha256": "948004f4ef80311c15aecf0fef877ae6b38bef3c37212d3f59be606f2cccc346",
+        "bytes": 424,
+        "description": "Short form under three codings of that question"
+      },
+      "results/S5_selection_with_indicators.csv": {
+        "sha256": "dacaaaa47d743eb76c75a22ebcf6d11718e9c4b170f87f1b32c47b32bbe992b6",
+        "bytes": 408,
+        "description": "The 20 items when the three family questions enter as indicators"
       }
     },
     "findings": {
-      "n_predictores_S2": {
-        "value": 35,
-        "note": ""
+      "AUC, As published": {
+        "value": 0.9255,
+        "note": "minus published: +0.0000 (+0.0000 to +0.0000)"
       },
-      "variables_sin_cruce": {
-        "value": "none",
-        "note": ""
+      "AUC, Separate indicators": {
+        "value": 0.925,
+        "note": "minus published: -0.0005 (-0.0017 to +0.0007)"
+      },
+      "AUC, Without the question": {
+        "value": 0.9249,
+        "note": "minus published: -0.0006 (-0.0026 to +0.0013)"
+      },
+      "Items kept when the family questions enter as indicators": {
+        "value": 18,
+        "note": "changed: suicidio_familiar, beck_9_0, tto_familiar_previo=3, suicidio_familiar=2"
       }
     }
   },
@@ -1090,7 +1101,7 @@
     "script_sha256": "361a7adb69e15ca152720daa5555c89464592a91711fcd4f86691878bbda5ae0",
     "seed": 42,
     "notes": "Decision D9. The profile is invented; it is not evidence of performance.",
-    "timestamp_utc": "2026-12-24T15:52:08+00:00",
+    "timestamp_utc": "2026-12-24T16:18:21+00:00",
     "environment": {
       "python": "3.12.16",
       "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
@@ -1111,8 +1122,8 @@
     },
     "outputs": {
       "results/M3_fictitious_profile.csv": {
-        "sha256": "e4ace51fed407201b4289e05236896b9d45bff6bd8372be450a0fd58f2e540e7",
-        "bytes": 1841,
+        "sha256": "4113ca81977f2ee5d43950debbbcfdcc8174823495bdbe2d5db2efa8e451f918",
+        "bytes": 1882,
         "description": "Answers and contributions of the fictitious profile"
       },
       "results/M3_fictitious_profile.png": {
@@ -1136,6 +1147,60 @@
       },
       "alert_level": {
         "value": "3: Standard",
+        "note": ""
+      }
+    }
+  },
+  {
+    "run_id": "SUPPL",
+    "title": "Generation of the supplementary tables",
+    "script": "src/make_supplementary.py",
+    "script_sha256": "fd0770d89b0ca83501490083c314cce74aaaf6fadb9e6298799a85565d9d56a6",
+    "seed": 42,
+    "notes": "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors with bootstrap selection frequency added.",
+    "timestamp_utc": "2026-12-24T16:18:48+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "results/selected_features_with_odds_ratios.csv": "ba6abbdd1b59e6fbb2b2a7279d592146a6b29e40a4e6312f4b17948fd5213278",
+      "results/P1E4_selection_stability.csv": "e336474c7d000dcfe39762baad391da594ff8c22e202456b4a52dd4ae14e682f",
+      "results/P1E7_calibration_advanced.csv": "d809a96aba41d16de7809daa999b1fbf1be9b2e21adaa9f6705327b6d50bf79f",
+      "results/P1E10_triage_thresholds.csv": "e5fe51eba75eaaba8c96a2c0f9c01c64e2e621cbe4db955b991dc0147e07cd6b",
+      "results/S1_short_form_calibration.csv": "77a5ae0bb0cc98b5e6e10932839cf11674c1553b80bddf89965b3cc25219b8bb",
+      "results/S2_comparison_differences.csv": "67e4dcb6969efa5e9a3b051b2cdde0fc8023dbc6be1620190661cc3d1007ac92",
+      "results/S3_nested_cutpoints.csv": "afec72a5abc282b8684ad8817afb0b207504b65e0cf91306fa9d5dbd1fc4559a",
+      "results/S3_nested_triage_tiers.csv": "ef865db8a4c12eedf7415e33be1d2e79c8bc29c45ee912ea7f52bef6dc48d2ea",
+      "results/S4_size_cross_validation.csv": "22217015cee6bf06189a0022636c3d998bca1f8bbb941f92696acd0558b796bd",
+      "results/M1_cross_validation.csv": "33e9f8a17a9bdbe668a667166f372d9cf9286b71ea4a7be445d0722a3519c567",
+      "results/S5_family_death_answers.csv": "0dc33451850a52b9f7724258fddd8006a48d1272e0060c75fa3d1928d1cc1e95",
+      "results/S5_family_death_coding.csv": "948004f4ef80311c15aecf0fef877ae6b38bef3c37212d3f59be606f2cccc346",
+      "results/S5_selection_with_indicators.csv": "dacaaaa47d743eb76c75a22ebcf6d11718e9c4b170f87f1b32c47b32bbe992b6",
+      "src/questionnaire.py": "72005c5dd0174525933cac8558ce57e74ede516233a61069d884691f34c8666f"
+    },
+    "outputs": {
+      "../paper/psych-assessment/supplementary.tex": {
+        "sha256": "a8e1874690e903ef56775767aafdd3986b514b2c7bedc5e79455b5694a20e3b4",
+        "bytes": 23158,
+        "description": "Supplementary tables"
+      }
+    },
+    "findings": {
+      "n_predictores_S2": {
+        "value": 35,
+        "note": ""
+      },
+      "variables_sin_cruce": {
+        "value": "none",
         "note": ""
       }
     }

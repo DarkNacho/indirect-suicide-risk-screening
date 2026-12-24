@@ -1,0 +1,23 @@
+Item,Rank as published,Rank with indicators
+phq9_6_0,1,1
+phq9_1_0,2,2
+rps_5_0,3,3
+beck_11_0,4,4
+erq_8_0,5,6
+gad7_2_0,6,7
+cape-p15_1_2,7,5
+cape-p15_9_0,8,8
+cape-p15_10_0,9,9
+phq9_5_0,10,10
+cape-p15_12_0,11,12
+cape-p15_5_0,12,11
+rps_6_0,13,13
+suicidio_familiar,14,
+cape-p15_3_0,15,14
+beck_2_0,16,15
+tto_previo,17,18
+phq9_8_0,18,16
+beck_14_0,19,20
+beck_9_0,20,
+tto_familiar_previo=3,,17
+suicidio_familiar=2,,19

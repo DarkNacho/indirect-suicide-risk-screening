@@ -39,6 +39,7 @@ python src/short_form.py                 # 20-item short form: calibration and t
 python src/short_form_comparison.py      # 20-item short form against existing scales
 python src/short_form_nested_cut.py      # sensitivity of the short-form cut-points
 python src/short_form_size.py            # subset size, cross-validated inside training
+python src/unknown_answer_coding.py      # coding of "don't know" in the family-history questions
 python src/make_supplementary.py          # supplementary material, written into the manuscript tree
 python src/make_paper_tables.py          # short-form tables of the manuscript
 python src/verify_item_coding.py         # checks each data column against its item content
@@ -85,6 +86,7 @@ src/
   short_form_comparison.py        short form against existing scales, paired bootstrap
   short_form_nested_cut.py        cut-points with the items chosen inside each fold
   short_form_size.py              subset sizes 15 to 30, cross-validated inside training
+  unknown_answer_coding.py        sensitivity to how "don't know" is coded
   make_supplementary.py           generates the supplementary material
   make_paper_tables.py            generates the short-form tables of the manuscript
   verify_item_coding.py           checks each data column against its item content

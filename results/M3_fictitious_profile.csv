@@ -3,16 +3,16 @@ phq9_6_0,Feeling bad about oneself; feeling like a failure or having let others 
 phq9_1_0,"Feeling down, depressed, irritable or hopeless",3.0,0.6128270493148145
 rps_5_0,Belief that one's problems can be solved,4.0,-0.39242494902645514
 beck_11_0,Everything ahead looks more unpleasant than pleasant,0.0,-0.13347989409957745
-erq_8_0,Changing how a situation is construed in order to feel better,3.0,0.040400199033157835
+erq_8_0,Controlling emotions about things by changing how one thinks about them,3.0,0.040400199033157835
 gad7_2_0,Not being able to stop or control worrying,1.0,-0.015421866857965087
 cape-p15_1_2,Feeling that some people are not what they seem to be,3.0,-0.04024302625031305
 cape-p15_9_0,Thoughts so intense that others might overhear them,2.0,-0.020201000619939246
 cape-p15_10_0,Thoughts echoing or repeating in one's mind,2.0,-0.04286817245345447
 phq9_5_0,"Poor appetite, weight loss, or overeating",3.0,0.21423878890336318
-cape-p15_12_0,Feeling that a double has replaced a family member or acquaintance,1.0,-0.06378177022995327
+cape-p15_12_0,"Feeling that a double has replaced a family member, friend or acquaintance",1.0,-0.06378177022995327
 cape-p15_5_0,Feeling that people look at one oddly because of one's appearance,2.0,-0.04498106853921901
 rps_6_0,Waiting for problems to resolve themselves before acting,0.0,-0.12672735421466405
-suicidio_familiar,Family bereavement due to suicide,0.0,-0.07245734576503673
+suicidio_familiar,"Death by suicide in the family (no, yes, don't know)",0.0,-0.07245734576503673
 cape-p15_3_0,Feeling as if one is being persecuted in some way,2.0,-0.00996725189694647
 beck_2_0,"Might as well give up, since nothing can be improved on one's own",0.0,-0.05989038867909194
 tto_previo,Personal history of psychiatric or psychological treatment,0.0,-0.06416672879604585

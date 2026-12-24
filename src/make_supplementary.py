@@ -5,7 +5,8 @@ S1  Exclusion protocol: every variable removed from the predictor matrix, with i
 S2  Complete inventory of the 35 active predictors, with beta, OR [95% CI], significance
     and bootstrap selection frequency.
 S4  Subset size, cross-validated inside training; S5 calibration and S6 triage tiers of the
-    108-feature model; S7 sensitivity of the short-form cut-points; S8 all paired differences.
+    108-feature model; S7 sensitivity of the short-form cut-points; S8 all paired differences;
+    S9 coding of the answer "don't know" in the question on death by suicide in the family.
 
 English renderings of the item content are kept in this file so that any
 revision of the wording is versioned alongside the code that produces the table.
@@ -38,7 +39,7 @@ EN = {
     "CAPE15_Item_9": "Thoughts so intense that others might overhear them",
     "CAPE15_Item_10": "Thoughts echoing or repeating in one's mind",
     "CAPE15_Item_11": "Feeling under the control of an external force or power",
-    "CAPE15_Item_12": "Feeling that a double has replaced a family member or acquaintance",
+    "CAPE15_Item_12": "Feeling that a double has replaced a family member, friend or acquaintance",
     "CAPE15_Item_15": "Seeing objects, people or animals that others cannot see",
     "SPSIR_Item_5": "Belief that one's problems can be solved",
     "SPSIR_Item_6": "Waiting for problems to resolve themselves before acting",
@@ -52,14 +53,14 @@ EN = {
     "BHS_Item_16": "Never getting what one wants, so wanting anything is pointless",
     "BHS_Item_18": "The future seems vague and uncertain",
     "ERQ_Item_3": "Thinking about something else in order to feel less bad",
-    "ERQ_Item_8": "Changing how a situation is construed in order to feel better",
+    "ERQ_Item_8": "Controlling emotions about things by changing how one thinks about them",
     "CBTSQ_Item_4": "Motivating oneself by doing things",
     "CBTSQ_Item_7": "Communicating one's needs effectively",
     "CBTSQ_Item_14": "Noticing negative thought patterns as they occur",
     "BIO_Patient_Prior_Treatment": "Personal history of psychiatric or psychological treatment",
     "BIO_Family_Prior_Treatment": "Family history of psychiatric or psychological treatment",
     "BIO_Family_Attempt": "Family history of suicide attempt",
-    "BIO_Family_Death": "Family bereavement due to suicide",
+    "BIO_Family_Death": "Death by suicide in the family (no, yes, don't know)",
 }
 INSTRUMENT = {"PHQ8": "PHQ-8", "GAD7": "GAD-7", "CAPE15": "CAPE-P15", "SPSIR": "SPSI-R",
               "BHS": "BHS", "ERQ": "ERQ-CA", "CBTSQ": "CBT-SQ", "BIO": "Contextual"}
@@ -246,6 +247,35 @@ def differences_table():
                     r"\textbf{Difference} & \textbf{95\% CI}", rows)
 
 
+def unknown_answer_table():
+    answers = pd.read_csv("results/S5_family_death_answers.csv").set_index("Answer")
+    coding = pd.read_csv("results/S5_family_death_coding.csv")
+    selection = pd.read_csv("results/S5_selection_with_indicators.csv")
+    names = {"As published": "One code: no 0, yes 1, don't know 2 (main analysis)",
+             "Separate indicators": "One indicator each for yes and don't know",
+             "Without the question": "Question left out (19 items)"}
+    coef = lambda v: "---" if pd.isna(v) else _n(v, 3)
+    rows = []
+    for _, r in coding.iterrows():
+        betas = " & ".join(coef(r[f"Coefficient, {k}"]) for k in ("single code", "yes", "don't know"))
+        diff = "---" if r["Coding"] == "As published" else (
+            f"{_n(r['Minus published'], 4)} [{_n(r['CI95 low'], 4)}, {_n(r['CI95 high'], 4)}]")
+        rows.append(f"{names[r['Coding']]} & {r['AUC']:.4f} & {diff} & {betas}")
+    share = "; ".join(f"{a.lower()}, {r['High risk']:.0f} of {r['n']:,.0f} ({100*r['Share']:.1f}\\%)"
+                      for a, r in answers.iterrows())
+    kept = int(selection.notna().all(axis=1).sum())
+    return _section("Supplementary Table S9: Coding of the question on death by suicide in the family",
+                    r"The short form fitted under three codings of this question. Ten-fold cross-validation repeated "
+                    r"10 times within the training partition; the hold-out was not used. The 20 items were chosen on "
+                    r"the whole training partition, so the AUC values are optimistic and only their differences are "
+                    r"of interest. Confidence intervals are corrected for overlapping folds.",
+                    "p{4.4cm}ccccc", r"\textbf{Coding} & \textbf{AUC} & \textbf{Difference [95\% CI]} & "
+                    r"\textbf{$\beta$, one code} & \textbf{$\beta$, yes} & \textbf{$\beta$, don't know}", rows,
+                    rf"\noindent\footnotesize Adolescents at high risk by answer, whole sample: {share}. When the three "
+                    rf"questions on family history entered the 108-variable model as separate indicators, {kept} of the "
+                    r"20 items were selected again. \normalsize")
+
+
 def build():
     orr = pd.read_csv("results/selected_features_with_odds_ratios.csv")
     orr["Variable"] = orr["Variable"].replace(RELABEL)
@@ -360,6 +390,7 @@ def build():
     A(full_model_tiers())
     A(nested_cut_table())
     A(differences_table())
+    A(unknown_answer_table())
 
     A(r"\section*{Supplementary Figure S3: Leave-one-school-out validation}")
     A(r"\begin{center}\includegraphics[width=0.85\linewidth]{resources/loso_validation_by_school.pdf}\end{center}")
@@ -388,7 +419,9 @@ if __name__ == "__main__":
              "results/P1E10_triage_thresholds.csv", "results/S1_short_form_calibration.csv",
              "results/S2_comparison_differences.csv", "results/S3_nested_cutpoints.csv",
              "results/S3_nested_triage_tiers.csv", "results/S4_size_cross_validation.csv",
-             "results/M1_cross_validation.csv", "src/questionnaire.py"],
+             "results/M1_cross_validation.csv", "results/S5_family_death_answers.csv",
+             "results/S5_family_death_coding.csv", "results/S5_selection_with_indicators.csv",
+             "src/questionnaire.py"],
             "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors "
             "with bootstrap selection frequency added.")
     miss, n = build()

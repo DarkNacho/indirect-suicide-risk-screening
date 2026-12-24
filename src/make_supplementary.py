@@ -1,14 +1,16 @@
 """
-Generates paper/supplementary.tex from the audited artefacts.
+Generates the supplementary material of the manuscript from the audited artefacts.
 
 S1  Exclusion protocol: every variable removed from the predictor matrix, with its rationale.
 S2  Complete inventory of the 35 active predictors, with beta, OR [95% CI], significance
     and bootstrap selection frequency.
+S4  Subset size, cross-validated inside training; S5 calibration and S6 triage tiers of the
+    108-feature model; S7 sensitivity of the short-form cut-points; S8 all paired differences.
 
 English renderings of the item content are kept in this file so that any
 revision of the wording is versioned alongside the code that produces the table.
 
-Usage:  python make_supplementary.py
+Usage (from the repository root):  python src/make_supplementary.py
 """
 
 import os
@@ -18,7 +20,8 @@ from _audit import Run
 
 # Writes into the manuscript tree when it is present, which is how it is run by the
 # authors; a clone of this repository alone has no ../paper, so it falls back to results/.
-OUT = "../paper/supplementary.tex" if os.path.isdir("../paper") else "results/supplementary.tex"
+PAPER = "../paper/psych-assessment"
+OUT = f"{PAPER}/supplementary.tex" if os.path.isdir(PAPER) else "results/supplementary.tex"
 
 # ------------------------------------------------------------ English renderings
 EN = {
@@ -135,6 +138,114 @@ def esc(s):
     return str(s).replace("&", "\\&").replace("%", "\\%").replace("_", "\\_")
 
 
+def _n(v, d=3):
+    t = f"{v:.{d}f}"
+    return f"$-{t[1:]}$" if t.startswith("-") else t
+
+
+def _section(title, intro, spec, header, rows, note=""):
+    return "\n".join([rf"\newpage\section*{{{title}}}", intro,
+                      rf"\begin{{center}}\footnotesize\setlength{{\tabcolsep}}{{3pt}}\begin{{tabular}}{{@{{}}{spec}@{{}}}}\toprule",
+                      header + r" \\ \midrule", *[r + r" \\" for r in rows],
+                      r"\bottomrule\end{tabular}\end{center}", note])
+
+
+def size_table():
+    t = pd.read_csv("results/S4_size_cross_validation.csv")
+    rows = []
+    for _, r in t.iloc[[*range(1, len(t)), 0]].iterrows():
+        delta = "---" if r["Items"] == "20" else (
+            f"{_n(r['Minus 20 items'], 4)} [{_n(r['CI95 low'], 4)}, {_n(r['CI95 high'], 4)}]")
+        rows.append(f"{r['Items']} & {r['AUC']:.3f} & {r['PR AUC']:.3f} & {delta} & "
+                    f"{100*r['Folds with six dimensions']:.0f} & "
+                    f"{100*r['Folds with both history items']:.0f}")
+    return _section("Supplementary Table S4: Number of items, cross-validated within training",
+                    r"Ten-fold cross-validation repeated 10 times within the training partition; items were "
+                    r"ranked anew in every fold and the hold-out was not used. Difference in AUC with "
+                    r"respect to 20 items, with 95\% confidence interval corrected for overlapping folds.",
+                    "lccccc", r"\textbf{Items} & \textbf{AUC} & \textbf{PR AUC} & \textbf{Difference [95\% CI]}"
+                    r" & \textbf{Six dimensions (\% folds)} & \textbf{Both history items (\% folds)}", rows,
+                    r"\noindent\footnotesize In a few folds the model retained fewer variables than the size "
+                    r"requested (26 to 30 items: " + ", ".join(
+                        str(v) for v in t.set_index("Items").loc[["26", "27", "28", "29", "30"],
+                                                                 "Folds with fewer items"]) +
+                    r" of 100 folds); all retained variables were then used. \normalsize")
+
+
+def calibration_table():
+    full = pd.read_csv("results/P1E7_calibration_advanced.csv")
+    short = pd.read_csv("results/S1_short_form_calibration.csv").set_index(["Model", "Metric"])
+    rows = []
+    for name, old, new, d in [("Calibration intercept", "Intercept (calibration-in-the-large)", "Intercept", 3),
+                              ("Calibration slope", "Calibration slope", "Slope", 3),
+                              ("Integrated calibration index", "ICI", "ICI", 3),
+                              ("Brier score", "Brier", "Brier", 4)]:
+        cells = [_n(full.loc[i, old], d) for i in (0, 1)]
+        for model in ("Uncalibrated", "Isotonic"):
+            r = short.loc[(model, new)]
+            cells.append(f"{_n(r['Estimate'], d)} [{_n(r['CI95 low'], d)}, {_n(r['CI95 high'], d)}]")
+        rows.append(" & ".join([name, *cells]))
+    return _section("Supplementary Table S5: Calibration metrics",
+                    r"Hold-out calibration before and after isotonic regression, for the 108-variable model "
+                    r"and the short form. The intercept is estimated jointly with the slope; 0 and 1, "
+                    r"respectively, denote perfect calibration. Brackets: 95\% bootstrap confidence interval.",
+                    "lcccc", r"& \textbf{108, uncal.} & \textbf{108, isotonic} & "
+                    r"\textbf{Short form, uncal.} & \textbf{Short form, isotonic}", rows)
+
+
+def full_model_tiers():
+    t = pd.read_csv("results/P1E10_triage_thresholds.csv")
+    rows = []
+    for _, r in t.iterrows():
+        last = "--- & ---" if pd.isna(r["Cumulative recall"]) else (
+            f"{r['Cumulative recall']:.3f} & {r['Cumulative NNS']:.2f}")
+        rows.append(f"{r['Tier']} & {r['n']} & {r['True cases']} & {r['Tier precision']:.3f} & {last}")
+    return _section("Supplementary Table S6: Three-tier protocol of the 108-variable model",
+                    r"Same criteria and procedure as for the short form; $N=462$, 88 at high risk.",
+                    "lccccc", r"\textbf{Tier} & \textbf{$n$} & \textbf{Cases} & \textbf{Precision} & "
+                    r"\textbf{Cumulative recall} & \textbf{NNS}", rows)
+
+
+def nested_cut_table():
+    cuts = pd.read_csv("results/S3_nested_cutpoints.csv").set_index("Item selection")
+    tiers = pd.read_csv("results/S3_nested_triage_tiers.csv")
+    names = {"Whole training (S1)": "Whole training partition (main analysis)",
+             "Inside each fold": "Within each training fold"}
+    rows = []
+    for key, name in names.items():
+        c, t = cuts.loc[key], tiers[tiers["Item selection"] == key].set_index("Metric")
+        r = t.loc["Tiers 1+2 recall"]
+        rows.append(f"{name} & {c['Cut tier 1']:.2f} & {c['Cut tier 2']:.2f} & "
+                    f"{c['Training recall at the S1 cut']:.3f} & "
+                    f"{r['Estimate']:.3f} [{r['CI95 low']:.3f}, {r['CI95 high']:.3f}] & "
+                    f"{int(r['Cases tier 3'])} & {100*t.loc['Tiers 1+2 share flagged', 'Estimate']:.1f}")
+    shared = cuts.loc["Inside each fold", "Items shared with the final form, by fold"]
+    return _section("Supplementary Table S7: Sensitivity of the short-form cut-points",
+                    r"Cut-points derived with the 20 items chosen on the whole training partition or anew "
+                    r"within each of the five folds. The model evaluated in the hold-out is the same.",
+                    "p{3.6cm}cccccc", r"\textbf{Items chosen in} & \textbf{Tier 1} & \textbf{Tier 2} & "
+                    r"\textbf{Training recall$^{a}$} & \textbf{Hold-out recall [95\% CI]} & "
+                    r"\textbf{Missed} & \textbf{Referred (\%)}", rows,
+                    r"\noindent\footnotesize $^{a}$ Recall in training, out of fold, at the main tier 2 "
+                    rf"cut-point. Items shared with the final short form in each fold: {', '.join(shared.split())}."
+                    r" \normalsize")
+
+
+def differences_table():
+    d = pd.read_csv("results/S2_comparison_differences.csv")
+    rows, last = [], None
+    for _, r in d.iterrows():
+        name = r["Short form minus"]
+        rows.append(f"{name if name != last else ''} & {r['Role'] if name != last else ''} & {r['Metric']} & "
+                    f"{_n(r['Difference'], 4)} & [{_n(r['CI95 low'], 4)}, {_n(r['CI95 high'], 4)}]")
+        last = name
+    return _section("Supplementary Table S8: Differences between the short form and existing scales",
+                    r"Short form minus alternative in the hold-out, with paired bootstrap 95\% confidence "
+                    r"intervals (2,000 resamples). Intervals are not adjusted for multiple comparisons.",
+                    "lllcc", r"\textbf{Alternative} & \textbf{Contrast} & \textbf{Metric} & "
+                    r"\textbf{Difference} & \textbf{95\% CI}", rows)
+
+
 def build():
     orr = pd.read_csv("results/selected_features_with_odds_ratios.csv")
     orr["Variable"] = orr["Variable"].replace(RELABEL)
@@ -148,8 +259,8 @@ def build():
     A(r"\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}")
     A(r"\renewcommand{\arraystretch}{1.12}")
     A(r"\title{Supplementary Material\\[4pt]\large Detecting high suicidal risk in adolescents"
-      r" without asking about suicide: development and internal validation of a brief indirect screener}")
-    A(r"\author{Mart\'inez, N\'u\~nez \& Astudillo}\date{}")
+      r" without asking about suicide: initial development and internal validation of a brief indirect screener}")
+    A(r"\author{}\date{}")   # masked review
     A(r"\begin{document}\maketitle")
 
     # ---------------------------------------------------------------- Tabla S1
@@ -192,7 +303,7 @@ def build():
       r"the feature received a non-zero coefficient; sign consistency was 100\% for every feature "
       r"with a frequency above 0.50. Features below the 0.50 threshold are reported for "
       r"completeness but should not be interpreted as reproducible findings.")
-    A(r"\begin{longtable}{@{}p{3.0cm}p{6.0cm}rlcrl@{}}")
+    A(r"\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{@{}p{4.2cm}p{3.9cm}rlcrl@{}}")
     hdr = (r"\toprule \textbf{Variable} & \textbf{Item content} & $\boldsymbol{\beta}$ & "
            r"\textbf{OR [95\% CI]} & $\boldsymbol{p<.05}$ & \textbf{Sel.\ freq.} & \textbf{Source} \\ \midrule")
     A(hdr + r" \endfirsthead " + hdr + r" \endhead")
@@ -208,7 +319,7 @@ def build():
             miss.append(v + " (sin traduccion)")
             content = str(r_["Description"])[:70]
         star = "" if (f is not None and f >= 0.50) else r"$^{\dagger}$"
-        A(f"\\texttt{{{esc(v)}}}{star} & {esc(content)} & {r_['Coefficient']:.3f} & "
+        A(f"{{\\scriptsize\\texttt{{{esc(v)}}}}}{star} & {esc(content)} & {r_['Coefficient']:.3f} & "
           f"{r_['Odds_Ratio']:.2f} [{r_['OR_CI_95_low']:.2f}--{r_['OR_CI_95_high']:.2f}] & "
           f"{'Yes' if r_['Significativo_95']=='Sí' else 'No'} & "
           f"{f:.3f} & {INSTRUMENT[v.split('_')[0]]} \\\\")
@@ -231,21 +342,6 @@ def build():
         A(f"{m} & ${r1}$ & ${r2}$ & ${r3}$ \\\\")
     A(r"\bottomrule\end{tabular}\end{center}")
 
-    A(r"\section*{Supplementary Table S4: Performance across stepped feature subsets}")
-    A(r"Hold-out performance ($N=462$) as the feature set is pruned by absolute standardized "
-      r"coefficient. Discrimination is preserved down to 20 predictors, which is the basis for the "
-      r"short-form instrument discussed in the main text.")
-    A(r"\begin{center}\small\begin{tabular}{@{}lccccc@{}}\toprule")
-    A(r"$n_{\text{features}}$ & \textbf{Precision} & \textbf{Recall} & \textbf{$F_2$} & "
-      r"\textbf{Accuracy} & \textbf{AUC} \\ \midrule")
-    for row in ["30 & 0.548 & 0.841 & 0.760 & 0.838 & 0.914", "28 & 0.540 & 0.841 & 0.757 & 0.833 & 0.914",
-                "26 & 0.544 & 0.841 & 0.758 & 0.836 & 0.913", "24 & 0.533 & 0.830 & 0.746 & 0.829 & 0.912",
-                "22 & 0.541 & 0.830 & 0.750 & 0.833 & 0.911", r"\textbf{20} & 0.522 & 0.818 & 0.735 & 0.823 & 0.911",
-                "18 & 0.537 & 0.818 & 0.741 & 0.831 & 0.908", "16 & 0.533 & 0.818 & 0.739 & 0.829 & 0.905",
-                "15 & 0.522 & 0.795 & 0.720 & 0.823 & 0.901"]:
-        A(row + r" \\")
-    A(r"\bottomrule\end{tabular}\end{center}")
-
     A(r"\newpage\section*{Supplementary Figure S1: Robustness to label noise}")
     A(r"\begin{center}\includegraphics[width=\linewidth]{resources/label_noise_robustness.pdf}\end{center}")
     A(r"Positive training labels were flipped to negative at increasing rates under two mechanisms, "
@@ -260,18 +356,11 @@ def build():
       r"Numerical calibration metrics are reported in the main text.")
 
 
-    A(r"\newpage\section*{Supplementary Table S5: Calibration metrics}")
-    A(r"Calibration of the $L_1$ logistic regression on the hold-out set before and after isotonic "
-      r"regression, following the hierarchy of Van Calster et al. An intercept of 0 and a slope of 1 "
-      r"denote perfect calibration.")
-    A(r"\begin{center}\small\begin{tabular}{@{}lcc@{}}\toprule")
-    A(r"\textbf{Metric} & \textbf{Uncalibrated} & \textbf{Isotonic} \\ \midrule")
-    for m, u, c in [("Calibration intercept (in the large)", "$-1.465$", r"$\mathbf{-0.067}$"),
-                    ("Calibration slope", "1.104", "0.886"),
-                    ("Integrated Calibration Index (ICI)", "0.152", r"$\mathbf{0.027}$"),
-                    ("Brier score", "0.1205", r"$\mathbf{0.0848}$")]:
-        A(f"{m} & {u} & {c} \\\\")
-    A(r"\bottomrule\end{tabular}\end{center}")
+    A(size_table())
+    A(calibration_table())
+    A(full_model_tiers())
+    A(nested_cut_table())
+    A(differences_table())
 
     A(r"\section*{Supplementary Figure S3: Leave-one-school-out validation}")
     A(r"\begin{center}\includegraphics[width=0.85\linewidth]{resources/loso_validation_by_school.pdf}\end{center}")
@@ -294,9 +383,13 @@ def build():
 
 if __name__ == "__main__":
     r = Run("SUPPL", "Generation of the supplementary tables",
-            "make_supplementary.py", 42,
+            "src/make_supplementary.py", 42,
             ["results/selected_features_with_odds_ratios.csv",
-             "results/P1E4_selection_stability.csv", "questionnaire.py"],
+             "results/P1E4_selection_stability.csv", "results/P1E7_calibration_advanced.csv",
+             "results/P1E10_triage_thresholds.csv", "results/S1_short_form_calibration.csv",
+             "results/S2_comparison_differences.csv", "results/S3_nested_cutpoints.csv",
+             "results/S3_nested_triage_tiers.csv", "results/S4_size_cross_validation.csv",
+             "src/questionnaire.py"],
             "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors "
             "with bootstrap selection frequency added.")
     miss, n = build()

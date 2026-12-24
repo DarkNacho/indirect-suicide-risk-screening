@@ -1,48 +1,5 @@
 [
   {
-    "run_id": "SUPPL",
-    "title": "Generation of the supplementary tables",
-    "script": "make_supplementary.py",
-    "script_sha256": "4ef39ca8e8a30596c3d19726964ee1cbe9a73b32d13862aa0408fd8cdc7372ed",
-    "seed": 42,
-    "notes": "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors with bootstrap selection frequency added.",
-    "timestamp_utc": "2026-09-23T00:57:44+00:00",
-    "environment": {
-      "python": "3.12.14",
-      "platform": "macOS-26.5.2-arm64-arm-64bit",
-      "packages": {
-        "numpy": "2.5.3",
-        "pandas": "3.0.6",
-        "scipy": "1.18.1",
-        "sklearn": "1.9.1",
-        "statsmodels": "0.15.0",
-        "matplotlib": "3.11.2"
-      }
-    },
-    "inputs": {
-      "results/selected_features_with_odds_ratios.csv": "ba6abbdd1b59e6fbb2b2a7279d592146a6b29e40a4e6312f4b17948fd5213278",
-      "results/P1E4_selection_stability.csv": "e336474c7d000dcfe39762baad391da594ff8c22e202456b4a52dd4ae14e682f",
-      "questionnaire.py": "09c4c7c895391adb73ee2cae57e27fb847fae9f7939cf1702132d40568f55890"
-    },
-    "outputs": {
-      "../paper/supplementary.tex": {
-        "sha256": "13219e8de81eee6290f3cfcbefc1a90ccbfa47dd972f3833d58f351381ebd77d",
-        "bytes": 16553,
-        "description": "Supplementary tables"
-      }
-    },
-    "findings": {
-      "n_predictores_S2": {
-        "value": 35,
-        "note": ""
-      },
-      "variables_sin_cruce": {
-        "value": "none",
-        "note": ""
-      }
-    }
-  },
-  {
     "run_id": "P1-E1",
     "title": "Leave-One-School-Out CV (21 establecimientos)",
     "script": "p1_experiments.py",
@@ -980,6 +937,56 @@
       "AUC, items = 30": {
         "value": 0.9192,
         "note": "minus 20 items: +0.0011 (-0.0010 to +0.0032)"
+      }
+    }
+  },
+  {
+    "run_id": "SUPPL",
+    "title": "Generation of the supplementary tables",
+    "script": "src/make_supplementary.py",
+    "script_sha256": "b70d97100ea161c258e9ab49e3809f76b3af96f41fa1304992a8557e2d8f66ca",
+    "seed": 42,
+    "notes": "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors with bootstrap selection frequency added.",
+    "timestamp_utc": "2026-12-24T15:13:01+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "results/selected_features_with_odds_ratios.csv": "ba6abbdd1b59e6fbb2b2a7279d592146a6b29e40a4e6312f4b17948fd5213278",
+      "results/P1E4_selection_stability.csv": "e336474c7d000dcfe39762baad391da594ff8c22e202456b4a52dd4ae14e682f",
+      "results/P1E7_calibration_advanced.csv": "d809a96aba41d16de7809daa999b1fbf1be9b2e21adaa9f6705327b6d50bf79f",
+      "results/P1E10_triage_thresholds.csv": "e5fe51eba75eaaba8c96a2c0f9c01c64e2e621cbe4db955b991dc0147e07cd6b",
+      "results/S1_short_form_calibration.csv": "77a5ae0bb0cc98b5e6e10932839cf11674c1553b80bddf89965b3cc25219b8bb",
+      "results/S2_comparison_differences.csv": "67e4dcb6969efa5e9a3b051b2cdde0fc8023dbc6be1620190661cc3d1007ac92",
+      "results/S3_nested_cutpoints.csv": "afec72a5abc282b8684ad8817afb0b207504b65e0cf91306fa9d5dbd1fc4559a",
+      "results/S3_nested_triage_tiers.csv": "ef865db8a4c12eedf7415e33be1d2e79c8bc29c45ee912ea7f52bef6dc48d2ea",
+      "results/S4_size_cross_validation.csv": "22217015cee6bf06189a0022636c3d998bca1f8bbb941f92696acd0558b796bd",
+      "src/questionnaire.py": "72005c5dd0174525933cac8558ce57e74ede516233a61069d884691f34c8666f"
+    },
+    "outputs": {
+      "../paper/psych-assessment/supplementary.tex": {
+        "sha256": "66adbd45ca009097be681499f04e6365d2a7c229d49c2131e0d54f7a9952c4c7",
+        "bytes": 21775,
+        "description": "Supplementary tables"
+      }
+    },
+    "findings": {
+      "n_predictores_S2": {
+        "value": 35,
+        "note": ""
+      },
+      "variables_sin_cruce": {
+        "value": "none",
+        "note": ""
       }
     }
   }

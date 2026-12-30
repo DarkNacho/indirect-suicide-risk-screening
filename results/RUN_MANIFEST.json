@@ -1095,117 +1095,6 @@
     }
   },
   {
-    "run_id": "M3",
-    "title": "Worked example with a fictitious profile",
-    "script": "src/case_explanations.py",
-    "script_sha256": "361a7adb69e15ca152720daa5555c89464592a91711fcd4f86691878bbda5ae0",
-    "seed": 42,
-    "notes": "Decision D9. The profile is invented; it is not evidence of performance.",
-    "timestamp_utc": "2026-12-24T16:18:21+00:00",
-    "environment": {
-      "python": "3.12.16",
-      "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
-      "packages": {
-        "numpy": "2.5.3",
-        "pandas": "3.0.6",
-        "scipy": "1.18.1",
-        "sklearn": "1.9.1",
-        "statsmodels": "0.15.0",
-        "matplotlib": "3.11.2"
-      }
-    },
-    "inputs": {
-      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
-      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
-      "src/short_form.py": "01c182cfb9ae8a9fb9f1b0547c9e14413159ef20203b08ab26f5ce78506109f6",
-      "results/S1_short_form_triage_tiers.csv": "349280f3af47762f75511702649bb7f08065b71eee9b015d6e76833396527d87"
-    },
-    "outputs": {
-      "results/M3_fictitious_profile.csv": {
-        "sha256": "4113ca81977f2ee5d43950debbbcfdcc8174823495bdbe2d5db2efa8e451f918",
-        "bytes": 1882,
-        "description": "Answers and contributions of the fictitious profile"
-      },
-      "results/M3_fictitious_profile.png": {
-        "sha256": "6490fba71bba0aeeb6bdf0806e675a6977f15001395488974983f9ccd85a00fe",
-        "bytes": 136439,
-        "description": "Figure for the manuscript"
-      }
-    },
-    "findings": {
-      "base": {
-        "value": -0.9321,
-        "note": ""
-      },
-      "log_odds": {
-        "value": -0.4198,
-        "note": ""
-      },
-      "p_calibrated": {
-        "value": 0.1369,
-        "note": ""
-      },
-      "alert_level": {
-        "value": "3: Standard",
-        "note": ""
-      }
-    }
-  },
-  {
-    "run_id": "SUPPL",
-    "title": "Generation of the supplementary tables",
-    "script": "src/make_supplementary.py",
-    "script_sha256": "fd0770d89b0ca83501490083c314cce74aaaf6fadb9e6298799a85565d9d56a6",
-    "seed": 42,
-    "notes": "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors with bootstrap selection frequency added.",
-    "timestamp_utc": "2026-12-24T16:18:48+00:00",
-    "environment": {
-      "python": "3.12.16",
-      "platform": "Linux-7.3.9-1-cachyos-x86_64-with-glibc2.44",
-      "packages": {
-        "numpy": "2.5.3",
-        "pandas": "3.0.6",
-        "scipy": "1.18.1",
-        "sklearn": "1.9.1",
-        "statsmodels": "0.15.0",
-        "matplotlib": "3.11.2"
-      }
-    },
-    "inputs": {
-      "results/selected_features_with_odds_ratios.csv": "ba6abbdd1b59e6fbb2b2a7279d592146a6b29e40a4e6312f4b17948fd5213278",
-      "results/P1E4_selection_stability.csv": "e336474c7d000dcfe39762baad391da594ff8c22e202456b4a52dd4ae14e682f",
-      "results/P1E7_calibration_advanced.csv": "d809a96aba41d16de7809daa999b1fbf1be9b2e21adaa9f6705327b6d50bf79f",
-      "results/P1E10_triage_thresholds.csv": "e5fe51eba75eaaba8c96a2c0f9c01c64e2e621cbe4db955b991dc0147e07cd6b",
-      "results/S1_short_form_calibration.csv": "77a5ae0bb0cc98b5e6e10932839cf11674c1553b80bddf89965b3cc25219b8bb",
-      "results/S2_comparison_differences.csv": "67e4dcb6969efa5e9a3b051b2cdde0fc8023dbc6be1620190661cc3d1007ac92",
-      "results/S3_nested_cutpoints.csv": "afec72a5abc282b8684ad8817afb0b207504b65e0cf91306fa9d5dbd1fc4559a",
-      "results/S3_nested_triage_tiers.csv": "ef865db8a4c12eedf7415e33be1d2e79c8bc29c45ee912ea7f52bef6dc48d2ea",
-      "results/S4_size_cross_validation.csv": "22217015cee6bf06189a0022636c3d998bca1f8bbb941f92696acd0558b796bd",
-      "results/M1_cross_validation.csv": "33e9f8a17a9bdbe668a667166f372d9cf9286b71ea4a7be445d0722a3519c567",
-      "results/S5_family_death_answers.csv": "0dc33451850a52b9f7724258fddd8006a48d1272e0060c75fa3d1928d1cc1e95",
-      "results/S5_family_death_coding.csv": "948004f4ef80311c15aecf0fef877ae6b38bef3c37212d3f59be606f2cccc346",
-      "results/S5_selection_with_indicators.csv": "dacaaaa47d743eb76c75a22ebcf6d11718e9c4b170f87f1b32c47b32bbe992b6",
-      "src/questionnaire.py": "72005c5dd0174525933cac8558ce57e74ede516233a61069d884691f34c8666f"
-    },
-    "outputs": {
-      "../paper/psych-assessment/supplementary.tex": {
-        "sha256": "a8e1874690e903ef56775767aafdd3986b514b2c7bedc5e79455b5694a20e3b4",
-        "bytes": 23158,
-        "description": "Supplementary tables"
-      }
-    },
-    "findings": {
-      "n_predictores_S2": {
-        "value": 35,
-        "note": ""
-      },
-      "variables_sin_cruce": {
-        "value": "none",
-        "note": ""
-      }
-    }
-  },
-  {
     "run_id": "S6",
     "title": "Final 20-item form and its scoring table",
     "script": "src/final_form.py",
@@ -1589,6 +1478,127 @@
       "Main contrast, Specificity at sensitivity 0.90: form minus PHQ-8 + GAD-7 + BHS, totals": {
         "value": 0.0474,
         "note": "95% CI -0.0017 to 0.0811"
+      }
+    }
+  },
+  {
+    "run_id": "M3",
+    "title": "Worked example with a fictitious profile",
+    "script": "src/case_explanations.py",
+    "script_sha256": "4772ad3b00c4e2c174c48700ba2d2e84f963551b5567cfd3d96ffe9f46d37b32",
+    "seed": 42,
+    "notes": "Decisions D9 and D17. The profile is invented; it is not evidence of performance.",
+    "timestamp_utc": "2026-12-30T14:32:49+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.4.0-6-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "src/short_form.py": "01c182cfb9ae8a9fb9f1b0547c9e14413159ef20203b08ab26f5ce78506109f6",
+      "src/final_form.py": "b688e30bee61521251c3882c172886dfbf8320a2b77b3265a78d54227ed9b409",
+      "results/S6_final_form_triage_tiers.csv": "dd084782a47d390053b2b072471c3e9784a3475313d9212fea944d2e34b42665"
+    },
+    "outputs": {
+      "results/M3_fictitious_profile.csv": {
+        "sha256": "4dd0418f3a125bb6b8cafb2f42f7b241ae33c31505ff7d46f004b1f6b58f8aa0",
+        "bytes": 1851,
+        "description": "Answers and contributions of the fictitious profile"
+      },
+      "results/M3_fictitious_profile.png": {
+        "sha256": "3572fbe4fef078abe99d12f688b5638f1b6fe51773a8dd7141bea7ed8061cd98",
+        "bytes": 136056,
+        "description": "Figure for the manuscript"
+      }
+    },
+    "findings": {
+      "base": {
+        "value": -0.9238,
+        "note": ""
+      },
+      "log_odds": {
+        "value": -0.3722,
+        "note": ""
+      },
+      "p_calibrated": {
+        "value": 0.1189,
+        "note": ""
+      },
+      "alert_level": {
+        "value": "3: Low",
+        "note": ""
+      }
+    }
+  },
+  {
+    "run_id": "SUPPL",
+    "title": "Generation of the supplementary tables",
+    "script": "src/make_supplementary.py",
+    "script_sha256": "7e93a36d8e53d0ea0ec87906ed95e3f3bdebd8f232e068b51b297c63371d8c23",
+    "seed": 42,
+    "notes": "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors with bootstrap selection frequency added.",
+    "timestamp_utc": "2026-12-30T14:37:22+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.4.0-6-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "results/selected_features_with_odds_ratios.csv": "ba6abbdd1b59e6fbb2b2a7279d592146a6b29e40a4e6312f4b17948fd5213278",
+      "results/P1E4_selection_stability.csv": "e336474c7d000dcfe39762baad391da594ff8c22e202456b4a52dd4ae14e682f",
+      "results/P1E7_calibration_advanced.csv": "d809a96aba41d16de7809daa999b1fbf1be9b2e21adaa9f6705327b6d50bf79f",
+      "results/P1E10_triage_thresholds.csv": "e5fe51eba75eaaba8c96a2c0f9c01c64e2e621cbe4db955b991dc0147e07cd6b",
+      "results/S6_final_form_calibration.csv": "4e2f6594aa3dd2d7f83d2f1fee326dcc44ff3fb02adb71cbab2cb4ea3c5c08be",
+      "results/S6_scoring_table.csv": "34e1c349bdd57fa9c800f5a011bccad11b808223b5916887900b33ecbb90298f",
+      "results/S6_scoring_totals.csv": "e9de69dae5cd0eacf979104e21cae61be753e48e187c65b7c25609c49a29941e",
+      "results/S6_final_form_triage_tiers.csv": "dd084782a47d390053b2b072471c3e9784a3475313d9212fea944d2e34b42665",
+      "results/S6_comparison_performance.csv": "b5494c5c24d32525032740ceb4c8ace5ff94efd668fbe80aee702cf83ea0bb6c",
+      "results/S6_comparison_differences.csv": "6e7d4ff16e34cbedee619f89c30f839e65a58d4e7b76e105e728343ea39b154d",
+      "results/S7_performance.csv": "b3deb8b0e36ccfe321e9abe535fe9689b5171a0eac45f4594bbe4931ef6faf9a",
+      "results/S7_differences.csv": "006f16bc59d993a2760885c89f7ebbd96c9b144dfa3d18f07ded66f189149875",
+      "results/S7_overlap.csv": "edc1ec5686c5ba2fd7c0a57f209272cccc91f93c4b502b23976a05aa88e86d3a",
+      "results/S7_dimensions.csv": "4bb05ed64f6a255cdf14c65bc4b3fc139b8037cf0e4d648d9a82eb8681c24b25",
+      "results/S7_subgroups.csv": "7819688dea45e7bda3a52f543b66d768d732b47fc5bc48dc047d50faeaaf819e",
+      "results/S7_items.csv": "064318c7ba2698a4a9b144807ad43224433c3fb57132b5cd38411b8be60c2c41",
+      "results/S7_stability.csv": "e128f7f5bd395bf4d799c9d4c1d4ecc02cd04c089c2178a1a1b8b28f0451878c",
+      "results/S4_size_cross_validation.csv": "22217015cee6bf06189a0022636c3d998bca1f8bbb941f92696acd0558b796bd",
+      "results/M1_cross_validation.csv": "33e9f8a17a9bdbe668a667166f372d9cf9286b71ea4a7be445d0722a3519c567",
+      "results/S5_family_death_answers.csv": "0dc33451850a52b9f7724258fddd8006a48d1272e0060c75fa3d1928d1cc1e95",
+      "results/S5_family_death_coding.csv": "948004f4ef80311c15aecf0fef877ae6b38bef3c37212d3f59be606f2cccc346",
+      "results/S5_selection_with_indicators.csv": "dacaaaa47d743eb76c75a22ebcf6d11718e9c4b170f87f1b32c47b32bbe992b6",
+      "src/questionnaire.py": "72005c5dd0174525933cac8558ce57e74ede516233a61069d884691f34c8666f"
+    },
+    "outputs": {
+      "../paper/psych-assessment/supplementary.tex": {
+        "sha256": "bfbae92d4f5e135175160eabb6ad44a7a5a6dae2e81f4a86850712e7544d9b9c",
+        "bytes": 40266,
+        "description": "Supplementary tables"
+      }
+    },
+    "findings": {
+      "n_predictores_S2": {
+        "value": 35,
+        "note": ""
+      },
+      "variables_sin_cruce": {
+        "value": "none",
+        "note": ""
       }
     }
   }

@@ -1,11 +1,11 @@
 """
-Worked example of the 20-item short form: a fictitious profile (decision D9).
+Worked example of the final 20-item form: a fictitious profile (decisions D9 and D17).
 
 No participant is shown. The profile follows a rule written before computing its result:
 the four PHQ-8 items at their maximum, the two problem-solving items at the favourable
 extreme, and the other fourteen at the median of the training partition. Shapley values
 decompose the uncalibrated log-odds; the alert level uses the calibrated probability and
-the cut-points of S1.
+the cut-points of S6.
 
 Usage (from the repository root):  python src/case_explanations.py
 """
@@ -19,12 +19,13 @@ import shap
 from sklearn.preprocessing import StandardScaler
 
 import _cohort as C
+import final_form as F
 import short_form as S
 from _audit import Run
 from make_supplementary import EN, RAW
 
 SCRIPT = "src/case_explanations.py"
-INPUTS = ["datos.csv", "src/_cohort.py", "src/short_form.py", S.OUT_TIERS]
+INPUTS = ["datos.csv", "src/_cohort.py", "src/short_form.py", "src/final_form.py", F.OUT_TIERS]
 OUT = "results/M3_fictitious_profile.csv"
 FIGURE = "results/M3_fictitious_profile"
 RANGES = {"phq9": (0, 3), "rps": (0, 4)}         # response scale of the items the rule fixes
@@ -33,7 +34,7 @@ RAISES, LOWERS, INK, MUTED = "#ec4647", "#257de0", "#191919", "#666666"
 
 
 def build_profile(train):
-    """One-row frame with the answers fixed by D9. `train` holds the 20 items."""
+    """One-row frame with the answers fixed by the rule. `train` holds the 20 items."""
     profile = train.median()
     for column in train.columns:
         prefix = column.split("_")[0]
@@ -54,11 +55,11 @@ def contributions(model, background, z):
 
 
 def alert_level(p, cut1, cut2):
-    return "1: High alert" if p >= cut1 else "2: Elevated" if p >= cut2 else "3: Standard"
+    return "1: High" if p >= cut1 else "2: Intermediate" if p >= cut2 else "3: Low"
 
 
 def explain(Xtr, y_tr, cut1, cut2):
-    items = S.top_items(Xtr, y_tr)
+    items = F.final_items(Xtr, y_tr)
     profile = build_profile(Xtr[items])
     scaler = StandardScaler().fit(Xtr[items])
     Z, z = scaler.transform(Xtr[items]), scaler.transform(profile[items])
@@ -87,8 +88,8 @@ def bars(table):
 def draw(table):
     t = bars(table)[::-1].reset_index(drop=True)
     fig, ax = plt.subplots(figsize=(6.5, 3.6), layout="constrained")
-    for colour, sign, label in ((LOWERS, -1, "Lowers the estimated risk"),
-                                (RAISES, 1, "Raises the estimated risk")):
+    for colour, sign, label in ((LOWERS, -1, "Lowers the estimate"),
+                                (RAISES, 1, "Raises the estimate")):
         part = t[np.sign(t["Contribution"]) == sign]
         ax.barh(part.index, part["Contribution"], height=0.55, color=colour, label=label)
     ax.axvline(0, color=MUTED, lw=0.8)
@@ -97,7 +98,7 @@ def draw(table):
                     textcoords="offset points", va="center", ha="left" if v > 0 else "right",
                     fontsize=8, color=INK)
     ax.set_yticks(t.index, t["Label"], fontsize=8, color=INK)
-    ax.set_xlabel("Contribution to the log-odds of high risk", fontsize=8.5, color=INK)
+    ax.set_xlabel("Contribution to the log-odds of elevated ideation", fontsize=8.5, color=INK)
     ax.tick_params(axis="x", labelsize=8, colors=MUTED)
     ax.tick_params(axis="y", length=0)
     ax.margins(x=0.16)
@@ -112,10 +113,10 @@ def main():
     C.verify()
     X, y, siq, clusters = C.load_cohort()
     Xtr, _, ytr, *_ = C.split(X, y, siq, clusters)
-    cuts = pd.read_csv(S.OUT_TIERS).iloc[0]
+    cuts = pd.read_csv(F.OUT_TIERS).set_index("Scoring").loc["Exact model"].iloc[0]
     table, result = explain(Xtr, ytr.astype(int).to_numpy(), cuts["Cut tier 1"], cuts["Cut tier 2"])
     run = Run("M3", "Worked example with a fictitious profile", SCRIPT, C.RANDOM_STATE, INPUTS,
-              "Decision D9. The profile is invented; it is not evidence of performance.")
+              "Decisions D9 and D17. The profile is invented; it is not evidence of performance.")
     table.to_csv(OUT, index=False)
     draw(table)
     run.output(OUT, "Answers and contributions of the fictitious profile")

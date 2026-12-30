@@ -1306,5 +1306,290 @@
         "note": ""
       }
     }
+  },
+  {
+    "run_id": "S7",
+    "title": "Nested validation by school of the 20-item form",
+    "script": "src/school_validation.py",
+    "script_sha256": "8763e2ac673c01bff9ae8a9581e2398d87e9067d8da48b3b16f989ba9f65a503",
+    "seed": 42,
+    "notes": "Decision D12. Evaluates the procedure; the form does not depend on it. Analyses A5 to A8 are exploratory.",
+    "timestamp_utc": "2026-12-30T14:05:11+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.4.0-6-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "src/short_form.py": "01c182cfb9ae8a9fb9f1b0547c9e14413159ef20203b08ab26f5ce78506109f6",
+      "src/short_form_comparison.py": "8c57f6d1d3782a14a849940eae7f0e5da8616e930eed71f5a62c56b27b1da208",
+      "src/final_form.py": "26151b6c48750b4dd18283023413b810532a7857e7d4871c1becdf900ff52ba8"
+    },
+    "outputs": {
+      "results/S7_performance.csv": {
+        "sha256": "f70c1311a4f1e155cff95b272d95f98c0213820bbf7caf2d8a547d8a7b792e48",
+        "bytes": 18579,
+        "description": "D12: performance"
+      },
+      "results/S7_differences.csv": {
+        "sha256": "64413ae9970200718d20bceb9a8d1e21a1eaef498a6c9122f159ea02844aeac1",
+        "bytes": 16694,
+        "description": "D12: differences"
+      },
+      "results/S7_dimensions.csv": {
+        "sha256": "4bb05ed64f6a255cdf14c65bc4b3fc139b8037cf0e4d648d9a82eb8681c24b25",
+        "bytes": 1360,
+        "description": "D12: dimensions"
+      },
+      "results/S7_net_benefit.csv": {
+        "sha256": "8c963bf9bf00f0f4e96527c94d0fcc6ce712eb52f598243ce1c619d2e07beede",
+        "bytes": 8656,
+        "description": "D12: net benefit"
+      },
+      "results/S7_overlap.csv": {
+        "sha256": "edc1ec5686c5ba2fd7c0a57f209272cccc91f93c4b502b23976a05aa88e86d3a",
+        "bytes": 586,
+        "description": "D12: overlap"
+      },
+      "results/S7_subgroups.csv": {
+        "sha256": "7819688dea45e7bda3a52f543b66d768d732b47fc5bc48dc047d50faeaaf819e",
+        "bytes": 8555,
+        "description": "D12: subgroups"
+      },
+      "results/S7_stability.csv": {
+        "sha256": "e128f7f5bd395bf4d799c9d4c1d4ecc02cd04c089c2178a1a1b8b28f0451878c",
+        "bytes": 200,
+        "description": "D12: stability"
+      },
+      "results/S7_items.csv": {
+        "sha256": "064318c7ba2698a4a9b144807ad43224433c3fb57132b5cd38411b8be60c2c41",
+        "bytes": 686,
+        "description": "D12: items"
+      },
+      "results/S7_schools.csv": {
+        "sha256": "f01ec87ce14dc6abe25c5d1cc311634296087b185596f177c0d143f4fe011f2a",
+        "bytes": 1155,
+        "description": "D12: schools"
+      }
+    },
+    "findings": {
+      "Form (20 items): AUC": {
+        "value": 0.9127,
+        "note": "95% CI 0.8925 to 0.9327"
+      },
+      "Form (20 items): PR AUC": {
+        "value": 0.6995,
+        "note": "95% CI 0.6439 to 0.7595"
+      },
+      "Form (20 items): Calibration intercept": {
+        "value": -0.1417,
+        "note": "95% CI -0.3218 to 0.0190"
+      },
+      "Form (20 items): Calibration slope": {
+        "value": 0.7922,
+        "note": "95% CI 0.6872 to 0.9283"
+      },
+      "Form (20 items): Observed/expected": {
+        "value": 0.9945,
+        "note": "95% CI 0.9211 to 1.0706"
+      },
+      "Form (20 items): Brier": {
+        "value": 0.0891,
+        "note": "95% CI 0.0776 to 0.0991"
+      },
+      "Form (20 items): Sensitivity": {
+        "value": 0.8908,
+        "note": "95% CI 0.8154 to 0.9449"
+      },
+      "Form (20 items): Specificity": {
+        "value": 0.7761,
+        "note": "95% CI 0.7502 to 0.8010"
+      },
+      "Form (20 items): PPV": {
+        "value": 0.4833,
+        "note": "95% CI 0.4344 to 0.5240"
+      },
+      "Form (20 items): NPV": {
+        "value": 0.968,
+        "note": "95% CI 0.9502 to 0.9834"
+      },
+      "Form (20 items): Share referred": {
+        "value": 0.3509,
+        "note": "95% CI 0.3111 to 0.3880"
+      },
+      "Form (20 items): High level: precision": {
+        "value": 0.7697,
+        "note": "95% CI 0.7068 to 0.8298"
+      },
+      "Form (20 items): High level: share": {
+        "value": 0.1157,
+        "note": "95% CI 0.0923 to 0.1383"
+      },
+      "Form (20 items): Intermediate level: precision": {
+        "value": 0.3425,
+        "note": "95% CI 0.2961 to 0.3799"
+      },
+      "Form (20 items): Specificity at sensitivity 0.85": {
+        "value": 0.8186,
+        "note": "95% CI 0.7675 to 0.8691"
+      },
+      "Form (20 items): Specificity at sensitivity 0.90": {
+        "value": 0.7737,
+        "note": "95% CI 0.6994 to 0.8297"
+      },
+      "Form (20 items): Specificity at sensitivity 0.95": {
+        "value": 0.6653,
+        "note": "95% CI 0.5862 to 0.7719"
+      },
+      "Form (20 items): Sensitivity referring 20%": {
+        "value": 0.6724,
+        "note": "95% CI 0.6292 to 0.7309"
+      },
+      "Form (20 items): Sensitivity referring 30%": {
+        "value": 0.8386,
+        "note": "95% CI 0.7958 to 0.8916"
+      },
+      "Form (20 items): Sensitivity referring 40%": {
+        "value": 0.9283,
+        "note": "95% CI 0.8932 to 0.9674"
+      },
+      "Form (20 items): Net benefit at 0.10": {
+        "value": 0.1511,
+        "note": "95% CI 0.1237 to 0.1771"
+      },
+      "Form (20 items): Net benefit at 0.15": {
+        "value": 0.1382,
+        "note": "95% CI 0.1098 to 0.1654"
+      },
+      "Form (20 items): Net benefit at 0.20": {
+        "value": 0.1256,
+        "note": "95% CI 0.0970 to 0.1537"
+      },
+      "Form (20 items): Net benefit at 0.30": {
+        "value": 0.1023,
+        "note": "95% CI 0.0773 to 0.1282"
+      },
+      "Form (20 items), points: AUC": {
+        "value": 0.9144,
+        "note": "95% CI 0.8954 to 0.9334"
+      },
+      "Form (20 items), points: PR AUC": {
+        "value": 0.7045,
+        "note": "95% CI 0.6476 to 0.7627"
+      },
+      "Form (20 items), points: Calibration intercept": {
+        "value": -0.116,
+        "note": "95% CI -0.3184 to 0.0801"
+      },
+      "Form (20 items), points: Calibration slope": {
+        "value": 0.8696,
+        "note": "95% CI 0.7711 to 0.9934"
+      },
+      "Form (20 items), points: Observed/expected": {
+        "value": 0.9987,
+        "note": "95% CI 0.9198 to 1.0828"
+      },
+      "Form (20 items), points: Brier": {
+        "value": 0.0889,
+        "note": "95% CI 0.0773 to 0.0991"
+      },
+      "Form (20 items), points: Sensitivity": {
+        "value": 0.9317,
+        "note": "95% CI 0.8736 to 0.9745"
+      },
+      "Form (20 items), points: Specificity": {
+        "value": 0.691,
+        "note": "95% CI 0.6520 to 0.7331"
+      },
+      "Form (20 items), points: PPV": {
+        "value": 0.4149,
+        "note": "95% CI 0.3736 to 0.4505"
+      },
+      "Form (20 items), points: NPV": {
+        "value": 0.9773,
+        "note": "95% CI 0.9622 to 0.9910"
+      },
+      "Form (20 items), points: Share referred": {
+        "value": 0.4276,
+        "note": "95% CI 0.3787 to 0.4725"
+      },
+      "Form (20 items), points: High level: precision": {
+        "value": 0.6974,
+        "note": "95% CI 0.6378 to 0.7552"
+      },
+      "Form (20 items), points: High level: share": {
+        "value": 0.1481,
+        "note": "95% CI 0.1195 to 0.1756"
+      },
+      "Form (20 items), points: Intermediate level: precision": {
+        "value": 0.2651,
+        "note": "95% CI 0.2222 to 0.3067"
+      },
+      "Form (20 items), points: Specificity at sensitivity 0.85": {
+        "value": 0.8218,
+        "note": "95% CI 0.7668 to 0.8703"
+      },
+      "Form (20 items), points: Specificity at sensitivity 0.90": {
+        "value": 0.7777,
+        "note": "95% CI 0.6933 to 0.8317"
+      },
+      "Form (20 items), points: Specificity at sensitivity 0.95": {
+        "value": 0.6782,
+        "note": "95% CI 0.6081 to 0.7783"
+      },
+      "Form (20 items), points: Sensitivity referring 20%": {
+        "value": 0.6771,
+        "note": "95% CI 0.6272 to 0.7335"
+      },
+      "Form (20 items), points: Sensitivity referring 30%": {
+        "value": 0.843,
+        "note": "95% CI 0.8000 to 0.8960"
+      },
+      "Form (20 items), points: Sensitivity referring 40%": {
+        "value": 0.9249,
+        "note": "95% CI 0.8910 to 0.9670"
+      },
+      "Form (20 items), points: Net benefit at 0.10": {
+        "value": 0.1524,
+        "note": "95% CI 0.1237 to 0.1795"
+      },
+      "Form (20 items), points: Net benefit at 0.15": {
+        "value": 0.137,
+        "note": "95% CI 0.1089 to 0.1645"
+      },
+      "Form (20 items), points: Net benefit at 0.20": {
+        "value": 0.1241,
+        "note": "95% CI 0.0969 to 0.1513"
+      },
+      "Form (20 items), points: Net benefit at 0.30": {
+        "value": 0.1027,
+        "note": "95% CI 0.0781 to 0.1280"
+      },
+      "Form (20 items): ICI": {
+        "value": NaN,
+        "note": ""
+      },
+      "Form (20 items), points: ICI": {
+        "value": 0.0226,
+        "note": ""
+      },
+      "Main contrast, Specificity at sensitivity 0.90: form minus PHQ-8 + GAD-7, items": {
+        "value": 0.061,
+        "note": "95% CI 0.0083 to 0.0988"
+      },
+      "Main contrast, Specificity at sensitivity 0.90: form minus PHQ-8 + GAD-7 + BHS, totals": {
+        "value": 0.0474,
+        "note": "95% CI -0.0017 to 0.0811"
+      }
+    }
   }
 ]

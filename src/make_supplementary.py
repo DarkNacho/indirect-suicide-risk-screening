@@ -4,9 +4,10 @@ Generates the supplementary material of the manuscript from the audited artefact
 S1  Exclusion protocol: every variable removed from the predictor matrix, with its rationale.
 S2  Complete inventory of the 35 active predictors, with beta, OR [95% CI], significance
     and bootstrap selection frequency.
-S4  Subset size, cross-validated inside training; S5 calibration and S6 triage tiers of the
-    108-feature model; S7 sensitivity of the short-form cut-points; S8 all paired differences;
-    S9 coding of the answer "don't know" in the question on death by suicide in the family.
+S4  Subset size, cross-validated inside training; S5 calibration; S6 alert levels of the
+    108-variable model; S7 coding of "don't know" in the question that was left out.
+S8  Weights and points of each answer; S9 level and probability of each total.
+S10 and S11  Hold-out comparison with existing scales; S12 to S17 validation by school.
 
 English renderings of the item content are kept in this file so that any
 revision of the wording is versioned alongside the code that produces the table.
@@ -16,6 +17,7 @@ Usage (from the repository root):  python src/make_supplementary.py
 
 import os
 
+import numpy as np
 import pandas as pd
 from _audit import Run
 
@@ -144,11 +146,20 @@ def _n(v, d=3):
     return f"$-{t[1:]}$" if t.startswith("-") else t
 
 
-def _section(title, intro, spec, header, rows, note=""):
-    return "\n".join([rf"\newpage\section*{{{title}}}", intro,
+def _section(title, intro, spec, header, rows, note="", fit=False):
+    """`fit` shrinks a wide table to the width of the page."""
+    text = "\n".join([rf"\newpage\section*{{{title}}}", intro,
                       rf"\begin{{center}}\footnotesize\setlength{{\tabcolsep}}{{3pt}}\begin{{tabular}}{{@{{}}{spec}@{{}}}}\toprule",
                       header + r" \\ \midrule", *[r + r" \\" for r in rows],
                       r"\bottomrule\end{tabular}\end{center}", note])
+    if fit:
+        text = text.replace(r"\begin{tabular}", r"\resizebox{\linewidth}{!}{\begin{tabular}")
+        text = text.replace(r"\end{tabular}", r"\end{tabular}}")
+    return text
+
+
+def _ci(row, value="Estimate", d=3):
+    return f"{_n(row[value], d)} [{_n(row['CI95 low'], d)}, {_n(row['CI95 high'], d)}]"
 
 
 def size_table():
@@ -163,7 +174,9 @@ def size_table():
     return _section("Supplementary Table S4: Number of items, cross-validated within training",
                     r"Ten-fold cross-validation repeated 10 times within the training partition; items were "
                     r"ranked anew in every fold and the hold-out was not used. Difference in AUC with "
-                    r"respect to 20 items, with 95\% confidence interval corrected for overlapping folds.",
+                    r"respect to 20 items, with 95\% confidence interval corrected for overlapping folds. This analysis "
+                    r"preceded the decision to leave out the question on death by suicide in the family, which was still "
+                    r"a candidate; it is one of the two history items.",
                     "lccccc", r"\textbf{Items} & \textbf{AUC} & \textbf{PR AUC} & \textbf{Difference [95\% CI]}"
                     r" & \textbf{Six dimensions (\% folds)} & \textbf{Both history items (\% folds)}", rows,
                     r"\noindent\footnotesize In a few folds the model retained fewer variables than the size "
@@ -175,23 +188,22 @@ def size_table():
 
 def calibration_table():
     full = pd.read_csv("results/P1E7_calibration_advanced.csv")
-    short = pd.read_csv("results/S1_short_form_calibration.csv").set_index(["Model", "Metric"])
+    index = pd.read_csv("results/S6_final_form_calibration.csv").set_index("Metric")
     rows = []
     for name, old, new, d in [("Calibration intercept", "Intercept (calibration-in-the-large)", "Intercept", 3),
                               ("Calibration slope", "Calibration slope", "Slope", 3),
                               ("Integrated calibration index", "ICI", "ICI", 3),
                               ("Brier score", "Brier", "Brier", 4)]:
-        cells = [_n(full.loc[i, old], d) for i in (0, 1)]
-        for model in ("Uncalibrated", "Isotonic"):
-            r = short.loc[(model, new)]
-            cells.append(f"{_n(r['Estimate'], d)} [{_n(r['CI95 low'], d)}, {_n(r['CI95 high'], d)}]")
+        cells = [_n(full.loc[i, old], d) for i in (0, 1)] + [_ci(index.loc[new], d=d)]
         rows.append(" & ".join([name, *cells]))
     return _section("Supplementary Table S5: Calibration metrics",
-                    r"Hold-out calibration before and after isotonic regression, for the 108-variable model "
-                    r"and the short form. The intercept is estimated jointly with the slope; 0 and 1, "
+                    r"Hold-out calibration of the 108-variable model, before and after isotonic regression, "
+                    r"and of the index after it. The intercept is estimated jointly with the slope; 0 and 1, "
                     r"respectively, denote perfect calibration. Brackets: 95\% bootstrap confidence interval.",
-                    "lcccc", r"& \textbf{108, uncal.} & \textbf{108, isotonic} & "
-                    r"\textbf{Short form, uncal.} & \textbf{Short form, isotonic}", rows)
+                    "lccc", r"& \textbf{108, uncalibrated} & \textbf{108, isotonic} & \textbf{Index, isotonic}", rows)
+
+
+LEVELS = {"1": "High", "2": "Intermediate", "3": "Low"}
 
 
 def full_model_tiers():
@@ -200,58 +212,204 @@ def full_model_tiers():
     for _, r in t.iterrows():
         last = "--- & ---" if pd.isna(r["Cumulative recall"]) else (
             f"{r['Cumulative recall']:.3f} & {r['Cumulative NNS']:.2f}")
-        rows.append(f"{r['Tier']} & {r['n']} & {r['True cases']} & {r['Tier precision']:.3f} & {last}")
-    return _section("Supplementary Table S6: Three-tier protocol of the 108-variable model",
-                    r"Same criteria and procedure as for the short form; $N=462$, 88 at high risk.",
-                    "lccccc", r"\textbf{Tier} & \textbf{$n$} & \textbf{Cases} & \textbf{Precision} & "
+        rows.append(f"{LEVELS[r['Tier'][5]] + r['Tier'][r['Tier'].index(' ('):]} & {r['n']} & {r['True cases']} & {r['Tier precision']:.3f} & {last}")
+    return _section("Supplementary Table S6: Alert levels of the 108-variable model",
+                    r"Same criteria and procedure as for the index; $N=462$, 88 with elevated ideation.",
+                    "lccccc", r"\textbf{Level} & \textbf{$n$} & \textbf{Cases} & \textbf{Precision} & "
                     r"\textbf{Cumulative recall} & \textbf{NNS}", rows)
 
 
-def nested_cut_table():
-    cuts = pd.read_csv("results/S3_nested_cutpoints.csv").set_index("Item selection")
-    tiers = pd.read_csv("results/S3_nested_triage_tiers.csv")
-    names = {"Whole training (S1)": "Whole training partition (main analysis)",
-             "Inside each fold": "Within each training fold"}
+def scoring_table():
+    t = pd.read_csv("results/S6_scoring_table.csv")
+    label = {raw: name for name, raw in RAW.items()}
     rows = []
-    for key, name in names.items():
-        c, t = cuts.loc[key], tiers[tiers["Item selection"] == key].set_index("Metric")
-        r = t.loc["Tiers 1+2 recall"]
-        rows.append(f"{name} & {c['Cut tier 1']:.2f} & {c['Cut tier 2']:.2f} & "
-                    f"{c['Training recall at the S1 cut']:.3f} & "
-                    f"{r['Estimate']:.3f} [{r['CI95 low']:.3f}, {r['CI95 high']:.3f}] & "
-                    f"{int(r['Cases tier 3'])} & {100*t.loc['Tiers 1+2 share flagged', 'Estimate']:.1f}")
-    shared = cuts.loc["Inside each fold", "Items shared with the final form, by fold"]
-    return _section("Supplementary Table S7: Sensitivity of the short-form cut-points",
-                    r"Cut-points derived with the 20 items chosen on the whole training partition or anew "
-                    r"within each of the five folds. The model evaluated in the hold-out is the same.",
-                    "p{3.6cm}cccccc", r"\textbf{Items chosen in} & \textbf{Tier 1} & \textbf{Tier 2} & "
-                    r"\textbf{Training recall$^{a}$} & \textbf{Hold-out recall [95\% CI]} & "
-                    r"\textbf{Missed} & \textbf{Referred (\%)}", rows,
-                    r"\noindent\footnotesize $^{a}$ Recall in training, out of fold, at the main tier 2 "
-                    rf"cut-point. Items shared with the final short form in each fold: {', '.join(shared.split())}."
-                    r" \normalsize")
+    for i, r in t.iterrows():
+        name, points = label[r["Column"]], int(r["Points per unit"])
+        prefix = name.split("_")[0]
+        source = "History" if prefix == "BIO" else f"{INSTRUMENT[prefix]}, {name.rsplit('_', 1)[1]}"
+        top = round((r["Highest answer"] - r["Lowest answer"]) * abs(points))
+        rows.append(f"{i + 1} & {source} & {esc(EN[name])} & {r['Lowest answer']:.0f}--{r['Highest answer']:.0f} & "
+                    f"{_n(r['Mean'])} & {_n(r['SD'])} & {_n(r['Coefficient'])} & {r['Zero-point answer']:.0f} & "
+                    f"{abs(points)} & 0--{top}")
+    return _section("Supplementary Table S8: Weights of the index and preliminary scoring table",
+                    r"\textbf{For research only. The scoring table is an approximation and must not be used to make "
+                    r"decisions about an adolescent.} The 20 questions have not been administered on their own, and "
+                    r"the table has not been tested in a new sample. \textit{Exact model:} standardise each answer with the mean and "
+                    r"SD of the training partition, multiply by the weight and add the intercept, "
+                    rf"{_n(t['Intercept'].iloc[0])}. The result, in log-odds, is then calibrated with isotonic regression (code in the "
+                    r"public repository). \textit{Points:} count how many units the answer is from the answer that "
+                    r"scores 0, multiply by the points per unit, and add up the 20 results. One point is about 0.1 log-odds.",
+                    "rlp{5.6cm}ccccccc", r"& \textbf{Source, item} & \textbf{Content} & \textbf{Codes} & "
+                    r"\textbf{Mean} & \textbf{SD} & \textbf{Weight} & \textbf{Scores 0} & \textbf{Per unit} & "
+                    r"\textbf{Points}", rows,
+                    r"\noindent\footnotesize Example: in item 3, answers go from 0 to 4 and 4 scores 0; an answer of 1 is three units "
+                    r"away and scores $3\times3=9$ points. Previous treatment: 0 never, 1 past, 2 current. \normalsize", fit=True)
+
+
+def totals_table():
+    t = pd.read_csv("results/S6_scoring_totals.csv")
+    logit = np.log(t["Probability"] / (1 - t["Probability"]))
+    slope = logit.iloc[1] - logit.iloc[0]
+    if not np.allclose(logit, logit.iloc[0] + slope * t["Points"]):
+        raise ValueError("The totals do not follow a logistic curve.")
+    first = t.groupby("Level")["Points"].min()
+    shown = t[(t["Points"] % 10 == 0) | t["Points"].isin([first[1], first[1] - 1, first[2], first[2] - 1])
+              | (t["Points"] == t["Points"].max())]
+    rows = [f"{r['Points']:.0f} & {LEVELS[str(int(r['Level']))]} & "
+            + ("$<0.001$" if r["Probability"] < .001 else "$>0.999$" if r["Probability"] > .999 else f"{r['Probability']:.3f}")
+            for _, r in shown.iterrows()]
+    tiers = pd.read_csv("results/S6_final_form_triage_tiers.csv")
+    m = tiers[tiers["Scoring"] == "Points"].set_index("Metric")
+    s = pd.read_csv("results/S7_performance.csv").set_index(["Alternative", "Metric"]).loc["Form (20 items), points"]
+    return _section("Supplementary Table S9: Level and estimated probability of each total",
+                    r"\textbf{Preliminary, for research only.} Selected totals; the high level starts at "
+                    rf"{first[1]} points and the intermediate level at {first[2]}, out of {t['Points'].max()}. "
+                    rf"Probability = $1/(1+\exp({-logit.iloc[0]:.3f}-{slope:.4f}\times\text{{points}}))$.",
+                    "rlc", r"\textbf{Points} & \textbf{Level} & \textbf{Probability}", rows,
+                    r"\noindent\footnotesize In the hold-out, the points identified "
+                    rf"{_ci(m.loc['Tiers 1+2 recall'])} of cases and referred {_ci(m.loc['Tiers 1+2 share flagged'])}; "
+                    rf"in the high level, {_ci(m.loc['Tier 1 precision'])} were cases. In schools left out, where the "
+                    rf"table and its cut-points were built again each time, the AUC was {_ci(s.loc['AUC'])}, sensitivity "
+                    rf"{_ci(s.loc['Sensitivity'])} and the proportion referred {_ci(s.loc['Share referred'])}. That result "
+                    r"supports the procedure, not these two cut-points in particular. \normalsize")
+
+
+def holdout_table():
+    p = pd.read_csv("results/S6_comparison_performance.csv")
+    rows = []
+    for name, g in p.groupby("Alternative", sort=False):
+        m = g.set_index("Metric")
+        rows.append(" & ".join([_index(name), str(g["Questions"].iloc[0]),
+                                *[_ci(m.loc[k]) for k in ("AUC", "PR AUC", "Sensitivity", "Specificity", "Share flagged")]]))
+    return _section("Supplementary Table S10: The index and existing scales in the hold-out",
+                    r"$N=462$, 88 with elevated ideation. Sensitivity, specificity and proportion referred at the "
+                    r"cut-point at which each alternative reached a sensitivity of 0.90 in training.",
+                    "p{2.6cm}cccccc", r"\textbf{Alternative} & \textbf{Items} & \textbf{AUC} & \textbf{PR AUC} & "
+                    r"\textbf{Sensitivity} & \textbf{Specificity} & \textbf{Referred}", rows, fit=True)
+
+
+def _index(name):
+    return (name.replace("Short form (20 items)", "Index").replace("Form (20 items), points", "Index, points")
+            .replace("Form (20 items)", "Index").replace("Form (15 items)", "15-item version"))
 
 
 def differences_table():
-    d = pd.read_csv("results/S2_comparison_differences.csv")
+    d = pd.read_csv("results/S6_comparison_differences.csv").replace("Share flagged", "Proportion referred")
     rows, last = [], None
     for _, r in d.iterrows():
         name = r["Short form minus"]
         rows.append(f"{name if name != last else ''} & {r['Role'] if name != last else ''} & {r['Metric']} & "
-                    f"{_n(r['Difference'], 4)} & [{_n(r['CI95 low'], 4)}, {_n(r['CI95 high'], 4)}]")
+                    f"{_n(r['Difference'], 3)} & [{_n(r['CI95 low'], 3)}, {_n(r['CI95 high'], 3)}]")
         last = name
-    return _section("Supplementary Table S8: Differences between the short form and existing scales",
-                    r"Short form minus alternative in the hold-out, with paired bootstrap 95\% confidence "
+    return _section("Supplementary Table S11: Differences between the index and existing scales in the hold-out",
+                    r"Index minus alternative, with paired bootstrap 95\% confidence "
                     r"intervals (2,000 resamples). Intervals are not adjusted for multiple comparisons.",
                     "lllcc", r"\textbf{Alternative} & \textbf{Contrast} & \textbf{Metric} & "
                     r"\textbf{Difference} & \textbf{95\% CI}", rows)
+
+
+SCHOOL_METRICS = ["AUC", "PR AUC", "Calibration intercept", "Calibration slope", "Observed/expected", "Brier", "ICI",
+                  "Sensitivity", "Specificity", "PPV", "NPV", "Share referred",
+                  "Specificity at sensitivity 0.85", "Specificity at sensitivity 0.90", "Specificity at sensitivity 0.95",
+                  "Sensitivity referring 20%", "Sensitivity referring 30%", "Sensitivity referring 40%",
+                  "Net benefit at 0.10", "Net benefit at 0.15", "Net benefit at 0.20", "Net benefit at 0.30"]
+SHORT = {"Form (20 items)": "Index", "Form (20 items), points": "Index, points", "Form (15 items)": "15 items",
+         "PHQ-8 + GAD-7, items": "P+G, items", "PHQ-8 + GAD-7 + BHS, totals": "P+G+B, totals",
+         "PHQ-8 + GAD-7, totals": "P+G, totals", "BHS, total": "BHS, total", "Seven scales, totals": "Seven, totals"}
+
+
+def school_performance_table():
+    p = pd.read_csv("results/S7_performance.csv").set_index(["Metric", "Alternative"])
+    cell = lambda r: "n.d.$^{a}$" if r["status"] == "error" else _n(r["Estimate"])
+    rows = [" & ".join([esc(m), *[cell(p.loc[(m, a)]) for a in SHORT]]) for m in SCHOOL_METRICS]
+    return _section("Supplementary Table S12: Performance in schools left out of the development",
+                    r"$N=1{,}539$ adolescents from 21 schools, 293 with elevated ideation. For each school, every alternative was "
+                    r"developed again with the other 20. P = PHQ-8; G = GAD-7; B = BHS; ICI = integrated calibration index. "
+                    r"Net benefit is given at four threshold probabilities.",
+                    "l" + "c" * len(SHORT), " & ".join(["", *[rf"\textbf{{{v}}}" for v in SHORT.values()]]), rows,
+                    r"\noindent\footnotesize $^{a}$ Not defined: many adolescents share a probability of 0 and not all of them "
+                    r"are free of elevated ideation. \normalsize", fit=True)
+
+
+def school_differences_table():
+    d = pd.read_csv("results/S7_differences.csv").set_index(["Metric", "Form minus"])
+    names = [a for a in SHORT if a not in ("Form (20 items)", "Form (20 items), points", "PHQ-8 + GAD-7, totals")]
+    metrics = [m for m in SCHOOL_METRICS if m != "ICI"]
+    rows = [" & ".join([esc(m), *[_ci(d.loc[(m, a)], "Difference") for a in names]]) for m in metrics]
+    return _section("Supplementary Table S13: Differences in schools left out of the development",
+                    r"Index minus alternative, with paired 95\% confidence intervals from 2,000 resamples of schools. "
+                    r"The primary contrast was the specificity at a sensitivity of 0.90, against P+G items and P+G+B totals. "
+                    r"Intervals are not adjusted for multiple comparisons.",
+                    "l" + "c" * len(names), " & ".join(["", *[rf"\textbf{{{SHORT[a]}}}" for a in names]]), rows, fit=True)
+
+
+def overlap_table():
+    t = pd.read_csv("results/S7_overlap.csv")
+    rows = [" & ".join([r["Compared with"], esc(r["Rule"]), r["Group"],
+                        *[str(r[k]) for k in ("Both", "Only the form", "Only the other", "Neither")]])
+            for _, r in t.iterrows()]
+    return _section("Supplementary Table S14: Adolescents referred by the index and by existing scales",
+                    r"Schools left out of the development. Exploratory analysis.", "lllcccc",
+                    r"\textbf{Compared with} & \textbf{Rule} & \textbf{Group} & \textbf{Both} & "
+                    r"\textbf{Only index} & \textbf{Only scales} & \textbf{Neither}", rows)
+
+
+def dimensions_table():
+    t = pd.read_csv("results/S7_dimensions.csv").set_index(["Metric", "Form minus"])
+    share = "Sensitivity referring 30%"
+    rows = [f"{name.replace('Without ', '')} & {_ci(t.loc[('AUC', name)], 'Difference', 4)} & "
+            f"{_ci(t.loc[(share, name)], 'Difference')}" for name in t.loc["AUC"].index]
+    return _section("Supplementary Table S15: Contribution of each dimension",
+                    r"Index minus the index refitted without the items of a dimension, in schools left out of the "
+                    r"development. A positive difference means that the dimension improved performance. Exploratory analysis, "
+                    r"without adjustment for multiple comparisons.", "lcc",
+                    r"\textbf{Dimension removed} & \textbf{AUC} & \textbf{Sensitivity, 30\% referred}", rows)
+
+
+def age_table():
+    t = pd.read_csv("results/S7_subgroups.csv").set_index(["Metric", "Group"])
+    groups = ["Up to 15 years", "16 years or more", "16 years or more minus Up to 15 years"]
+    names = ["AUC", "PR AUC", "Sensitivity", "Specificity", "PPV", "NPV", "Share referred",
+             "Calibration intercept", "Calibration slope", "Observed/expected", "Brier"]
+    rows = [" & ".join([m, *[_ci(t.loc[(m, g)]) for g in groups]]) for m in names]
+    n = [f"{int(t.loc[('AUC', g), 'n'])} adolescents, {int(t.loc[('AUC', g), 'Cases'])} with elevated ideation"
+         for g in groups[:2]]
+    return _section("Supplementary Table S16: Performance of the index by age",
+                    rf"Schools left out of the development. Up to 15 years: {n[0]}; 16 years or more: {n[1]}. Exploratory analysis.",
+                    "lccc", r"\textbf{Metric} & \textbf{Up to 15 years} & \textbf{16 years or more} & \textbf{Difference}", rows)
+
+
+def fold_items_table():
+    t = pd.read_csv("results/S7_items.csv")
+    label = {raw: name for name, raw in RAW.items()}
+    s = pd.read_csv("results/S7_stability.csv").set_index("Items")
+    rows = []
+    for _, r in t.iterrows():
+        name = label[r["Column"]]
+        prefix = name.split("_")[0]
+        shown = CONTEXT[name] if prefix == "BIO" else f"{INSTRUMENT[prefix]}, {name.rsplit('_', 1)[1]}"
+        rows.append(f"{shown} & {r['Schools left out']} & {'Yes' if r['In the final form'] else 'No'}")
+    half = -(-len(rows) // 2)
+    rows += [" & & "] * (2 * half - len(rows))
+    return _section("Supplementary Table S17: Items chosen when the development was repeated",
+                    r"Number of the 21 repetitions, each without one school, in which each item was among the 20 chosen. On average "
+                    rf"{s.loc[20, 'Mean items shared with the final form']:.1f} of the 20 items coincided with the final index, and the "
+                    rf"six dimensions were present in {100*s.loc[20, 'Folds with six dimensions']:.0f}\% of the repetitions. With 15 items, "
+                    rf"{s.loc[15, 'Mean items shared with the final form']:.1f} of 15 coincided and the six dimensions were present in "
+                    rf"{100*s.loc[15, 'Folds with six dimensions']:.0f}\%.",
+                    "lcc@{\\qquad}lcc", " & ".join([r"\textbf{Item} & \textbf{Times} & \textbf{In the index}"] * 2),
+                    [f"{a} & {b}" for a, b in zip(rows[:half], rows[half:])])
+
+
+CONTEXT = {"BIO_Patient_Prior_Treatment": "Previous treatment", "BIO_Family_Prior_Treatment": "Family treatment",
+           "BIO_Family_Attempt": "Suicide attempt in the family"}
 
 
 def unknown_answer_table():
     answers = pd.read_csv("results/S5_family_death_answers.csv").set_index("Answer")
     coding = pd.read_csv("results/S5_family_death_coding.csv")
     selection = pd.read_csv("results/S5_selection_with_indicators.csv")
-    names = {"As published": "One code: no 0, yes 1, don't know 2 (main analysis)",
+    names = {"As published": "One code: no 0, yes 1, don't know 2",
              "Separate indicators": "One indicator each for yes and don't know",
              "Without the question": "Question left out (19 items)"}
     coef = lambda v: "---" if pd.isna(v) else _n(v, 3)
@@ -264,16 +422,16 @@ def unknown_answer_table():
     share = "; ".join(f"{a.lower()}, {r['High risk']:.0f} of {r['n']:,.0f} ({100*r['Share']:.1f}\\%)"
                       for a, r in answers.iterrows())
     kept = int(selection.notna().all(axis=1).sum())
-    return _section("Supplementary Table S9: Coding of the question on death by suicide in the family",
-                    r"The short form fitted under three codings of this question. Ten-fold cross-validation repeated "
+    return _section("Supplementary Table S7: Coding of the question on death by suicide in the family",
+                    r"An earlier version of the index, which included this question, fitted under three codings of this question. Ten-fold cross-validation repeated "
                     r"10 times within the training partition; the hold-out was not used. The 20 items were chosen on "
                     r"the whole training partition, so the AUC values are optimistic and only their differences are "
                     r"of interest. Confidence intervals are corrected for overlapping folds.",
                     "p{4.4cm}ccccc", r"\textbf{Coding} & \textbf{AUC} & \textbf{Difference [95\% CI]} & "
                     r"\textbf{$\beta$, one code} & \textbf{$\beta$, yes} & \textbf{$\beta$, don't know}", rows,
-                    rf"\noindent\footnotesize Adolescents at high risk by answer, whole sample: {share}. When the three "
+                    rf"\noindent\footnotesize Adolescents with elevated ideation by answer, whole sample: {share}. When the three "
                     rf"questions on family history entered the 108-variable model as separate indicators, {kept} of the "
-                    r"20 items were selected again. \normalsize")
+                    r"20 items of that version were selected again. \normalsize")
 
 
 def build():
@@ -288,8 +446,8 @@ def build():
     A(r"\usepackage{booktabs}\usepackage{longtable}\usepackage{array}\usepackage{amsmath}\usepackage{amsbsy}\usepackage{graphicx}")
     A(r"\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}")
     A(r"\renewcommand{\arraystretch}{1.12}")
-    A(r"\title{Supplementary Material\\[4pt]\large Detecting high suicidal risk in adolescents"
-      r" without asking about suicide: initial development and internal validation of a brief indirect screener}")
+    A(r"\title{Supplementary Material\\[4pt]\large A brief multidimensional screening index for elevated suicidal ideation"
+      r" in adolescents: initial development and internal validation}")
     A(r"\author{}\date{}")   # masked review
     A(r"\begin{document}\maketitle")
 
@@ -309,7 +467,7 @@ def build():
     A(r"\texttt{siq\_total\_0} & SIQ-JR total score & Defines the outcome ($\ge 31$); never a predictor \\")
     A(r"\texttt{(not collected)} & PHQ-9 Item 9 (thoughts of being better off dead or of self-harm) & "
       r"Never administered: the battery applied the eight-item PHQ-8, which omits this item by "
-      r"design. No direct suicidality response exists in the source data \\[3pt]")
+      r"design \\[3pt]")
     A(r"\multicolumn{3}{@{}l}{\textbf{Block B. Aggregate and subscale scores}} \\[2pt]")
     for v, c, r_ in AGGREGATES:
         A(f"\\texttt{{{v}}} & {c} & {r_}; retained at item level instead \\\\")
@@ -388,20 +546,21 @@ def build():
     A(size_table())
     A(calibration_table())
     A(full_model_tiers())
-    A(nested_cut_table())
-    A(differences_table())
-    A(unknown_answer_table())
+    for table in (unknown_answer_table, scoring_table, totals_table, holdout_table, differences_table,
+                  school_performance_table, school_differences_table, overlap_table, dimensions_table,
+                  age_table, fold_items_table):
+        A(table())
 
-    A(r"\section*{Supplementary Figure S3: Leave-one-school-out validation}")
+    A(r"\section*{Supplementary Figure S3: Leave-one-school-out validation of the 108-variable model}")
     A(r"\begin{center}\includegraphics[width=0.85\linewidth]{resources/loso_validation_by_school.pdf}\end{center}")
-    A(r"Cross-validation across 21 educational institutions. Each point is the AUC obtained on a "
+    A(r"Cross-validation across 21 schools within the training partition. Each point is the AUC obtained on a "
       r"school entirely excluded from training; point size is proportional to the number of "
       r"participants in that school. The size-weighted mean (0.910) closely matches the "
       r"individual-level hold-out estimate (0.915).")
 
     A(r"\newpage\section*{Supplementary Figure S4: Clinical decision curve analysis}")
     A(r"\begin{center}\includegraphics[width=0.9\linewidth]{resources/decision_curve_analysis.pdf}\end{center}")
-    A(r"Net benefit on the hold-out set. The calibrated item-level model dominates both default "
+    A(r"Net benefit of the 108-variable model on the hold-out set. The calibrated item-level model dominates both default "
       r"strategies across the full range of clinically plausible thresholds. Screening on distal "
       r"risk factors alone provides essentially no net benefit relative to treating all.")
 
@@ -416,9 +575,12 @@ if __name__ == "__main__":
             "src/make_supplementary.py", 42,
             ["results/selected_features_with_odds_ratios.csv",
              "results/P1E4_selection_stability.csv", "results/P1E7_calibration_advanced.csv",
-             "results/P1E10_triage_thresholds.csv", "results/S1_short_form_calibration.csv",
-             "results/S2_comparison_differences.csv", "results/S3_nested_cutpoints.csv",
-             "results/S3_nested_triage_tiers.csv", "results/S4_size_cross_validation.csv",
+             "results/P1E10_triage_thresholds.csv", "results/S6_final_form_calibration.csv",
+             "results/S6_scoring_table.csv", "results/S6_scoring_totals.csv", "results/S6_final_form_triage_tiers.csv",
+             "results/S6_comparison_performance.csv", "results/S6_comparison_differences.csv",
+             *[f"results/S7_{n}.csv" for n in ("performance", "differences", "overlap", "dimensions",
+                                               "subgroups", "items", "stability")],
+             "results/S4_size_cross_validation.csv",
              "results/M1_cross_validation.csv", "results/S5_family_death_answers.csv",
              "results/S5_family_death_coding.csv", "results/S5_selection_with_indicators.csv",
              "src/questionnaire.py"],

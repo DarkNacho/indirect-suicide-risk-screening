@@ -1,12 +1,13 @@
 """
-Final 20-item form and its paper-and-pencil scoring table (decisions D11 and D13).
+Final 20-item form and its paper-and-pencil scoring table (decisions D11, D13 and D16).
 
 The ranking is that of the 108-variable model, unchanged. The question on death by suicide
 in the family is skipped and the next variable enters. Weights, calibration and cut-points
 are fitted on the training partition with the procedure and criteria of S1.
 
 Points: each weight is expressed per unit of the answer, in steps of 0.1 log-odds, and
-rounded to an integer. The least risky answer scores 0. Cut-points are set on the total.
+rounded to an integer. The least risky answer scores 0. Cut-points are set on
+the probability of each total and converted to points.
 
 Usage (from the repository root):  python src/final_form.py
 """
@@ -80,23 +81,29 @@ def total_points(X, table):
     return (diff * table["Points per unit"].to_numpy()).sum(axis=1)
 
 
-def out_of_fold_points(X, y, items, ranges, c=C.L1_PARAMS["C"]):
+def out_of_fold_probability(X, y, items, ranges, c=C.L1_PARAMS["C"]):
+    """Probability from a table and curve that had not seen the person (D16).
+
+    Every fold has its own table, on its own scale: totals cannot be pooled, probabilities can.
+    """
     out = np.full(len(y), np.nan)
     for fit, held in StratifiedKFold(S.CV_FOLDS).split(X, y):
         table, _ = scoring_table(X.iloc[fit], y[fit], items, ranges, c)
-        out[held] = total_points(X.iloc[held], table)
+        curve = points_to_probability(y[fit], total_points(X.iloc[fit], table))
+        out[held] = curve.predict_proba(total_points(X.iloc[held], table).reshape(-1, 1))[:, 1]
     return out
 
 
-def point_cuts(y, points):
-    """(high, intermediate): D4 criteria on whole points. Not relaxed if they cannot be met."""
-    grid = np.arange(points.min(), points.max() + 1)
-    high = next((t for t in grid if y[points >= t].mean() >= S.TIER1_MIN_PRECISION), None)
-    middle = next((t for t in grid[::-1]
-                   if (points[y == 1] >= t).mean() >= S.TIER2_MIN_RECALL), None)
-    if high is None or middle is None or middle >= high:
-        raise ValueError(f"The criteria give no ordered cut-points: high={high}, middle={middle}.")
-    return int(high), int(middle)
+def point_cuts(y, probability, curve):
+    """(high, intermediate): D4 cut-points on the probability, as whole points of `curve`."""
+    slope, intercept = float(curve.coef_[0, 0]), float(curve.intercept_[0])
+    if slope <= 0:
+        raise ValueError("The risk does not increase with the points.")
+    high, middle = (int(np.ceil((np.log(t / (1 - t)) - intercept) / slope - 1e-9))
+                    for t in S.derive_cutpoints(y, probability))
+    if middle >= high:
+        raise ValueError(f"The cut-points are not ordered: high={high}, middle={middle}.")
+    return high, middle
 
 
 def points_to_probability(y, points):
@@ -124,7 +131,7 @@ def main():
     Xtr, Xte, ytr, yte, *_ = C.split(X, y, siq, clusters)
     y_tr, y_te = ytr.astype(int).to_numpy(), yte.astype(int).to_numpy()
     run = Run("S6", "Final 20-item form and its scoring table", SCRIPT, C.RANDOM_STATE, INPUTS,
-              "Decisions D11 and D13. Preliminary cut-points; the hold-out had been used before.")
+              "Decisions D11, D13 and D16. Preliminary cut-points; the hold-out had been used before.")
 
     items = final_items(Xtr, y_tr)
     pred = S.fit_and_predict(Xtr, y_tr, Xte, items)
@@ -136,11 +143,11 @@ def main():
 
     ranges = answer_ranges(Xtr)
     table, intercept = scoring_table(Xtr, y_tr, items, ranges)
-    high, middle = point_cuts(y_tr, out_of_fold_points(Xtr, y_tr, items, ranges))
     points_tr, points_te = total_points(Xtr, table), total_points(Xte, table)
+    curve = points_to_probability(y_tr, points_tr)
+    high, middle = point_cuts(y_tr, out_of_fold_probability(Xtr, y_tr, items, ranges), curve)
     table["Intercept"] = intercept
     table.to_csv(OUT_POINTS, index=False)
-    curve = points_to_probability(y_tr, points_tr)
     grid = np.arange(0, int(((table["Highest answer"] - table["Lowest answer"])
                              * table["Points per unit"].abs()).sum()) + 1)
     pd.DataFrame({"Points": grid, "Level": levels(grid, high, middle),

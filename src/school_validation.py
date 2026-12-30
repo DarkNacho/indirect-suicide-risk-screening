@@ -1,5 +1,5 @@
 """
-Nested validation by school of the 20-item form, and the analyses built on it (decisions D12, D14 and D15).
+Nested validation by school of the 20-item form, and the analyses built on it (decisions D12 and D14 to D16).
 
 Each of the 21 schools is left out once. With the other 20 the whole development is
 repeated: C, ranking, items, weights, calibration, cut-points and points table (D13). The
@@ -97,9 +97,10 @@ def one_school(X, y, groups, school):
 
     ranges = F.answer_ranges(A)
     table, _ = F.scoring_table(A, y_fit, items, ranges, c)
-    high, middle = F.point_cuts(y_fit, F.out_of_fold_points(A, y_fit, items, ranges, c))
     points = F.total_points(B, table)
     curve = F.points_to_probability(y_fit, F.total_points(A, table))
+    high, middle = F.point_cuts(y_fit, F.out_of_fold_probability(A, y_fit, items, ranges, c),
+                                curve)
     p = curve.predict_proba(points.reshape(-1, 1))[:, 1]
     out[POINTS] = {"raw": p, "calibrated": p, "high": points >= high, "flagged": points >= middle}
 

@@ -1209,10 +1209,10 @@
     "run_id": "S6",
     "title": "Final 20-item form and its scoring table",
     "script": "src/final_form.py",
-    "script_sha256": "26151b6c48750b4dd18283023413b810532a7857e7d4871c1becdf900ff52ba8",
+    "script_sha256": "b688e30bee61521251c3882c172886dfbf8320a2b77b3265a78d54227ed9b409",
     "seed": 42,
-    "notes": "Decisions D11 and D13. Preliminary cut-points; the hold-out had been used before.",
-    "timestamp_utc": "2026-12-30T13:57:04+00:00",
+    "notes": "Decisions D11, D13 and D16. Preliminary cut-points; the hold-out had been used before.",
+    "timestamp_utc": "2026-12-30T14:12:53+00:00",
     "environment": {
       "python": "3.12.16",
       "platform": "Linux-7.4.0-6-cachyos-x86_64-with-glibc2.44",
@@ -1243,8 +1243,8 @@
         "description": "Calibration on the hold-out"
       },
       "results/S6_final_form_triage_tiers.csv": {
-        "sha256": "d9755735f0bb90f8f1d118a70f48c43b88e97d3101cb1442fa1c4489d680a271",
-        "bytes": 2217,
+        "sha256": "dd084782a47d390053b2b072471c3e9784a3475313d9212fea944d2e34b42665",
+        "bytes": 2198,
         "description": "Tiers with the exact model and with points"
       },
       "results/S6_comparison_performance.csv": {
@@ -1263,7 +1263,7 @@
         "description": "Weights and points of each item"
       },
       "results/S6_scoring_totals.csv": {
-        "sha256": "0a50217d5a1b4ad0b4d405463988ae11bcf393b938922775e89dce737c430f63",
+        "sha256": "e9de69dae5cd0eacf979104e21cae61be753e48e187c65b7c25609c49a29941e",
         "bytes": 2582,
         "description": "Level and probability of each total"
       }
@@ -1278,7 +1278,7 @@
         "note": ""
       },
       "Share that changes level": {
-        "value": 0.1732,
+        "value": 0.0346,
         "note": ""
       },
       "Cut tier 1 exact": {
@@ -1290,11 +1290,11 @@
         "note": ""
       },
       "Cut tier 1 points": {
-        "value": 76.0,
+        "value": 72.0,
         "note": ""
       },
       "Cut tier 2 points": {
-        "value": 38.0,
+        "value": 46.0,
         "note": ""
       },
       "Maximum points": {
@@ -1311,10 +1311,10 @@
     "run_id": "S7",
     "title": "Nested validation by school of the 20-item form",
     "script": "src/school_validation.py",
-    "script_sha256": "8763e2ac673c01bff9ae8a9581e2398d87e9067d8da48b3b16f989ba9f65a503",
+    "script_sha256": "83e30d9bc19a98094cab2b38cfab6db3c8ac12dbf71c5d816c1d991c9526cd82",
     "seed": 42,
     "notes": "Decision D12. Evaluates the procedure; the form does not depend on it. Analyses A5 to A8 are exploratory.",
-    "timestamp_utc": "2026-12-30T14:05:11+00:00",
+    "timestamp_utc": "2026-12-30T14:14:26+00:00",
     "environment": {
       "python": "3.12.16",
       "platform": "Linux-7.4.0-6-cachyos-x86_64-with-glibc2.44",
@@ -1332,17 +1332,17 @@
       "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
       "src/short_form.py": "01c182cfb9ae8a9fb9f1b0547c9e14413159ef20203b08ab26f5ce78506109f6",
       "src/short_form_comparison.py": "8c57f6d1d3782a14a849940eae7f0e5da8616e930eed71f5a62c56b27b1da208",
-      "src/final_form.py": "26151b6c48750b4dd18283023413b810532a7857e7d4871c1becdf900ff52ba8"
+      "src/final_form.py": "b688e30bee61521251c3882c172886dfbf8320a2b77b3265a78d54227ed9b409"
     },
     "outputs": {
       "results/S7_performance.csv": {
-        "sha256": "f70c1311a4f1e155cff95b272d95f98c0213820bbf7caf2d8a547d8a7b792e48",
-        "bytes": 18579,
+        "sha256": "b3deb8b0e36ccfe321e9abe535fe9689b5171a0eac45f4594bbe4931ef6faf9a",
+        "bytes": 18570,
         "description": "D12: performance"
       },
       "results/S7_differences.csv": {
-        "sha256": "64413ae9970200718d20bceb9a8d1e21a1eaef498a6c9122f159ea02844aeac1",
-        "bytes": 16694,
+        "sha256": "006f16bc59d993a2760885c89f7ebbd96c9b144dfa3d18f07ded66f189149875",
+        "bytes": 16720,
         "description": "D12: differences"
       },
       "results/S7_dimensions.csv": {
@@ -1376,7 +1376,7 @@
         "description": "D12: items"
       },
       "results/S7_schools.csv": {
-        "sha256": "f01ec87ce14dc6abe25c5d1cc311634296087b185596f177c0d143f4fe011f2a",
+        "sha256": "59a431d9734d0b1c745a82385627e4c5b878b213ba81651cbf4b4df30eaa3b9e",
         "bytes": 1155,
         "description": "D12: schools"
       }
@@ -1503,36 +1503,36 @@
         "note": "95% CI 0.0773 to 0.0991"
       },
       "Form (20 items), points: Sensitivity": {
-        "value": 0.9317,
-        "note": "95% CI 0.8736 to 0.9745"
+        "value": 0.8942,
+        "note": "95% CI 0.8166 to 0.9511"
       },
       "Form (20 items), points: Specificity": {
-        "value": 0.691,
-        "note": "95% CI 0.6520 to 0.7331"
+        "value": 0.7833,
+        "note": "95% CI 0.7545 to 0.8113"
       },
       "Form (20 items), points: PPV": {
-        "value": 0.4149,
-        "note": "95% CI 0.3736 to 0.4505"
+        "value": 0.4925,
+        "note": "95% CI 0.4433 to 0.5351"
       },
       "Form (20 items), points: NPV": {
-        "value": 0.9773,
-        "note": "95% CI 0.9622 to 0.9910"
+        "value": 0.9692,
+        "note": "95% CI 0.9510 to 0.9844"
       },
       "Form (20 items), points: Share referred": {
-        "value": 0.4276,
-        "note": "95% CI 0.3787 to 0.4725"
+        "value": 0.3457,
+        "note": "95% CI 0.3024 to 0.3880"
       },
       "Form (20 items), points: High level: precision": {
-        "value": 0.6974,
-        "note": "95% CI 0.6378 to 0.7552"
+        "value": 0.7709,
+        "note": "95% CI 0.7105 to 0.8259"
       },
       "Form (20 items), points: High level: share": {
-        "value": 0.1481,
-        "note": "95% CI 0.1195 to 0.1756"
+        "value": 0.1163,
+        "note": "95% CI 0.0939 to 0.1388"
       },
       "Form (20 items), points: Intermediate level: precision": {
-        "value": 0.2651,
-        "note": "95% CI 0.2222 to 0.3067"
+        "value": 0.3513,
+        "note": "95% CI 0.3015 to 0.3935"
       },
       "Form (20 items), points: Specificity at sensitivity 0.85": {
         "value": 0.8218,

@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -17,15 +19,37 @@ def test_T1_points_and_cuts_by_hand():
                           "Zero-point answer": [0, 4]})
     X = pd.DataFrame({"a": [0, 3], "b": [4, 1]})
     assert F.total_points(X, table).tolist() == [0, 21]
-    # from 5 upwards, 4 of 5 are cases (0.80); every case is at 1 or above
-    y = np.array([0, 1, 0, 0, 0, 0, 1, 1, 1, 1])
-    assert F.point_cuts(y, np.arange(10)) == (5, 1)
     assert F.levels(np.array([1, 3, 6]), 5, 3).tolist() == [3, 2, 1]
 
 
+def curve_with(intercept, slope):
+    return SimpleNamespace(coef_=np.array([[slope]]), intercept_=np.array([intercept]))
+
+
+def test_T1_cuts_in_points_are_the_first_total_that_reaches_the_probability(monkeypatch):
+    monkeypatch.setattr(S, "derive_cutpoints", lambda y, p: (.80, .20))
+    # logit(.80) = 1.386 -> (1.386 + 5) / .1 = 63.9; logit(.20) = -1.386 -> 36.1
+    assert F.point_cuts(None, None, curve_with(-5, .1)) == (64, 37)
+
+
 def test_T1_criteria_are_not_relaxed():
-    with pytest.raises(ValueError, match="no ordered cut-points"):
-        F.point_cuts(np.array([1, 0, 1, 0]), np.array([0, 1, 2, 3]))
+    with pytest.raises(ValueError, match="No cut-point"):
+        F.point_cuts(np.array([1, 0, 1, 0]), np.array([.1, .2, .3, .4]), curve_with(-5, .1))
+
+
+def test_T2_cuts_keep_their_meaning_with_a_known_truth():
+    rng = np.random.default_rng(4)
+    X = pd.DataFrame(rng.integers(0, 4, (20000, 4)).astype(float), columns=list("abcd"))
+    logit = 1.2 * X.sum(axis=1) - 10
+    y = (rng.random(len(X)) < 1 / (1 + np.exp(-logit))).astype(int).to_numpy()
+    items, ranges = list("abcd"), F.answer_ranges(X)
+    points = F.total_points(X, F.scoring_table(X, y, items, ranges)[0])
+    curve = F.points_to_probability(y, points)
+    high, middle = F.point_cuts(y, F.out_of_fold_probability(X, y, items, ranges), curve)
+    # the target is reached, and not by referring everyone: the next total falls short
+    assert (points[y == 1] >= middle).mean() >= .90 and y[points >= high].mean() >= .80
+    following = np.unique(points[points > middle])[0]
+    assert (points[y == 1] >= following).mean() < .90
 
 
 def test_T2_points_recover_known_weights():

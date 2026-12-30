@@ -1204,5 +1204,107 @@
         "note": ""
       }
     }
+  },
+  {
+    "run_id": "S6",
+    "title": "Final 20-item form and its scoring table",
+    "script": "src/final_form.py",
+    "script_sha256": "26151b6c48750b4dd18283023413b810532a7857e7d4871c1becdf900ff52ba8",
+    "seed": 42,
+    "notes": "Decisions D11 and D13. Preliminary cut-points; the hold-out had been used before.",
+    "timestamp_utc": "2026-12-30T13:57:04+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.4.0-6-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "src/short_form.py": "01c182cfb9ae8a9fb9f1b0547c9e14413159ef20203b08ab26f5ce78506109f6",
+      "src/short_form_comparison.py": "8c57f6d1d3782a14a849940eae7f0e5da8616e930eed71f5a62c56b27b1da208"
+    },
+    "outputs": {
+      "results/S6_final_form_items.csv": {
+        "sha256": "2b1df7c3f1682272339038ddc6f6e7179a17441e4f50cda947c1ab1d9e5e3819",
+        "bytes": 271,
+        "description": "The 20 items"
+      },
+      "results/S6_final_form_calibration.csv": {
+        "sha256": "4e2f6594aa3dd2d7f83d2f1fee326dcc44ff3fb02adb71cbab2cb4ea3c5c08be",
+        "bytes": 477,
+        "description": "Calibration on the hold-out"
+      },
+      "results/S6_final_form_triage_tiers.csv": {
+        "sha256": "d9755735f0bb90f8f1d118a70f48c43b88e97d3101cb1442fa1c4489d680a271",
+        "bytes": 2217,
+        "description": "Tiers with the exact model and with points"
+      },
+      "results/S6_comparison_performance.csv": {
+        "sha256": "b5494c5c24d32525032740ceb4c8ace5ff94efd668fbe80aee702cf83ea0bb6c",
+        "bytes": 2796,
+        "description": "Performance against existing scales"
+      },
+      "results/S6_comparison_differences.csv": {
+        "sha256": "6e7d4ff16e34cbedee619f89c30f839e65a58d4e7b76e105e728343ea39b154d",
+        "bytes": 2741,
+        "description": "Paired differences"
+      },
+      "results/S6_scoring_table.csv": {
+        "sha256": "34e1c349bdd57fa9c800f5a011bccad11b808223b5916887900b33ecbb90298f",
+        "bytes": 2559,
+        "description": "Weights and points of each item"
+      },
+      "results/S6_scoring_totals.csv": {
+        "sha256": "0a50217d5a1b4ad0b4d405463988ae11bcf393b938922775e89dce737c430f63",
+        "bytes": 2582,
+        "description": "Level and probability of each total"
+      }
+    },
+    "findings": {
+      "AUC exact": {
+        "value": 0.9134,
+        "note": ""
+      },
+      "AUC points": {
+        "value": 0.9126,
+        "note": ""
+      },
+      "Share that changes level": {
+        "value": 0.1732,
+        "note": ""
+      },
+      "Cut tier 1 exact": {
+        "value": 0.77,
+        "note": ""
+      },
+      "Cut tier 2 exact": {
+        "value": 0.16,
+        "note": ""
+      },
+      "Cut tier 1 points": {
+        "value": 76.0,
+        "note": ""
+      },
+      "Cut tier 2 points": {
+        "value": 38.0,
+        "note": ""
+      },
+      "Maximum points": {
+        "value": 102.0,
+        "note": ""
+      },
+      "Items rounded to 0 points": {
+        "value": 0.0,
+        "note": ""
+      }
+    }
   }
 ]

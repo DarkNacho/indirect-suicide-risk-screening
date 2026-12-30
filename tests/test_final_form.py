@@ -86,3 +86,11 @@ def test_T8_points_are_whole_and_not_negative(cohort, table):
     Xtr, *_ = cohort
     points = F.total_points(Xtr, table)
     assert points.min() >= 0 and (points == np.rint(points)).all()
+
+
+def test_T1_scoring_methods_agree_with_the_table():
+    """The worked examples of the supplement are those of the scoring table."""
+    import make_supplementary as M
+    text = M.scoring_methods()
+    assert "0.423/1.046 = 0.405" in text and "-0.331/1.158 = -0.285" in text
+    assert "46 for the intermediate level and 72 for the high level" in text

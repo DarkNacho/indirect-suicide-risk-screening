@@ -1675,10 +1675,10 @@
     "run_id": "SUPPL",
     "title": "Generation of the supplementary tables",
     "script": "src/make_supplementary.py",
-    "script_sha256": "c60c3bff598c2fca454514424bee93abe904dc288f37891f0e0e9d161295e760",
+    "script_sha256": "85644f663c70842855806abbe291257119f7b5af5c5ab1f3fb4be349197d8cbb",
     "seed": 42,
     "notes": "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors with bootstrap selection frequency added.",
-    "timestamp_utc": "2026-12-30T15:24:55+00:00",
+    "timestamp_utc": "2026-12-30T16:21:53+00:00",
     "environment": {
       "python": "3.12.16",
       "platform": "Linux-7.4.0-6-cachyos-x86_64-with-glibc2.44",
@@ -1718,8 +1718,8 @@
     },
     "outputs": {
       "../paper/psych-assessment/supplementary.tex": {
-        "sha256": "890db23850afe89aef86b544611fb710e2d85720defe12777966835a6a8b9702",
-        "bytes": 42558,
+        "sha256": "87935244e79b324f44d6ff8bb018792d42e7a5d59633ac7ace482371fc27e6e2",
+        "bytes": 44410,
         "description": "Supplementary tables"
       }
     },

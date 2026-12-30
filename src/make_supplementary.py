@@ -219,6 +219,39 @@ def full_model_tiers():
                     r"\textbf{Cumulative recall} & \textbf{NNS}", rows)
 
 
+def scoring_methods():
+    """How the model became a table of points; the examples are read from the results."""
+    t = pd.read_csv("results/S6_scoring_table.csv").set_index("Column")
+    cuts = pd.read_csv("results/S6_scoring_totals.csv").groupby("Level")["Points"].min()
+    risk, adaptive = t.loc["phq9_6_0"], t.loc["rps_5_0"]
+    ratio = lambda r: f"{_n(r['Coefficient']).strip('$')}/{r['SD']:.3f} = {_n(r['Log-odds per unit']).strip('$')}"
+    return "\n".join([
+        r"\newpage\section*{Supplementary Methods: From the model to the scoring table}",
+        r"The table was built in the training partition, in four steps.",
+        r"\begin{enumerate}",
+        r"\item \textbf{Weight per unit of the answer.} The model uses standardised answers. The weight of item $j$, "
+        r"$\beta_j$, was divided by the standard deviation of that item, $s_j$.",
+        r"\item \textbf{Whole points.} The result was rounded, with one point equal to 0.1 log-odds: "
+        r"\[p_j = \operatorname{round}\left(\frac{\beta_j/s_j}{0.1}\right).\]",
+        r"\item \textbf{Answer that scores 0.} The answer associated with least ideation scores 0, and every unit away "
+        r"from it adds $|p_j|$ points. Items worded in the adaptive direction are therefore scored in reverse. The "
+        r"total is the sum of the 20 items.",
+        r"\item \textbf{Cut-points.} A logistic regression of elevated ideation on the total gives the probability of "
+        r"each total. The criteria were those of the exact model: 80\% of cases in the high level and 90\% of cases "
+        r"identified. To avoid setting the cut-points in the adolescents used to build the table, the table and the "
+        r"regression were built again in each of five training folds and applied to those left out. Each cut-point was "
+        r"then converted to points as the lowest total whose probability reaches it in the final table: "
+        rf"{cuts[2]} for the intermediate level and {cuts[1]} for the high level.",
+        r"\end{enumerate}",
+        rf"\textit{{Examples.}} Self-devaluation (PHQ-8, 6): ${ratio(risk)}$, which gives {abs(int(risk['Points per unit']))} "
+        rf"points per unit; answers from 0 to 3 score between 0 and {3 * abs(int(risk['Points per unit']))}. Belief that problems "
+        rf"can be solved (SPSI-R, 5): ${ratio(adaptive)}$; the highest answer, 4, scores 0 and each unit below it adds "
+        rf"{abs(int(adaptive['Points per unit']))} points.",
+        "",
+        r"\textit{Correction.} The rule of step 4 replaced an earlier one, which pooled totals from tables with different "
+        r"scales. It was corrected after the first cut-points had been examined, and the result was reported as obtained."])
+
+
 def scoring_table():
     t = pd.read_csv("results/S6_scoring_table.csv")
     label = {raw: name for name, raw in RAW.items()}
@@ -575,7 +608,7 @@ def build():
     A(size_table())
     A(calibration_table())
     A(full_model_tiers())
-    for table in (unknown_answer_table, scoring_table, totals_table, holdout_table, differences_table,
+    for table in (unknown_answer_table, scoring_methods, scoring_table, totals_table, holdout_table, differences_table,
                   school_performance_table, school_differences_table, overlap_table, dimensions_table,
                   age_table, fold_items_table, reliability_table, list_origin_table):
         A(table())

@@ -383,16 +383,22 @@ def fold_items_table():
     t = pd.read_csv("results/S7_items.csv")
     label = {raw: name for name, raw in RAW.items()}
     s = pd.read_csv("results/S7_stability.csv").set_index("Items")
+    never = [c for c in pd.read_csv("results/S6_final_form_items.csv")["Column"] if c not in set(t["Column"])]
+
+    def shown(column):
+        name = label[column]
+        prefix = name.split("_")[0]
+        return CONTEXT[name] if prefix == "BIO" else f"{INSTRUMENT[prefix]}, {name.rsplit('_', 1)[1]}"
+
     rows = []
     for _, r in t.iterrows():
-        name = label[r["Column"]]
-        prefix = name.split("_")[0]
-        shown = CONTEXT[name] if prefix == "BIO" else f"{INSTRUMENT[prefix]}, {name.rsplit('_', 1)[1]}"
-        rows.append(f"{shown} & {r['Schools left out']} & {'Yes' if r['In the final form'] else 'No'}")
+        rows.append(f"{shown(r['Column'])} & {r['Schools left out']} & {'Yes' if r['In the final form'] else 'No'}")
+    rows += [f"{shown(c)} & 0 & Yes" for c in never]
     half = -(-len(rows) // 2)
     rows += [" & & "] * (2 * half - len(rows))
     return _section("Supplementary Table S17: Items chosen when the development was repeated",
-                    r"Number of the 21 repetitions, each without one school, in which each item was among the 20 chosen. On average "
+                    r"Number of the 21 repetitions, each without one school, in which each item was among the 20 chosen. Items "
+                    r"of the final index that were never chosen are shown with 0; other items never chosen are omitted. On average "
                     rf"{s.loc[20, 'Mean items shared with the final form']:.1f} of the 20 items coincided with the final index, and the "
                     rf"six dimensions were present in {100*s.loc[20, 'Folds with six dimensions']:.0f}\% of the repetitions. With 15 items, "
                     rf"{s.loc[15, 'Mean items shared with the final form']:.1f} of 15 coincided and the six dimensions were present in "
@@ -540,7 +546,8 @@ def build():
     A(r"\begin{center}\includegraphics[width=\linewidth]{resources/calibration_comparison_all_models.pdf}\end{center}")
     A(r"Uncalibrated (top row) versus isotonic-calibrated (bottom row) risk distributions across the "
       r"three primary supervised classifiers. The dashed diagonal denotes perfect calibration. "
-      r"Numerical calibration metrics are reported in the main text.")
+      r"The panels labelled SVM (RBF) show the support vector machine with sigmoid kernel used in the "
+      r"main text; the label in the image names another kernel. Numerical calibration metrics are reported in the main text.")
 
 
     A(size_table())

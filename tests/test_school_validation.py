@@ -78,3 +78,13 @@ def test_T1_undefined_calibration_index_is_reported_as_an_error():
     y = np.array([1, 0, 0, 0, 0, 0, 0, 1, 1, 1])
     out = V.calibration_index(y, {"calibrated": np.array([0.] * 7 + [.7, .8, .9])})
     assert out["status"] == "error" and "tied" in out["Reason"] and np.isnan(out["Estimate"])
+
+
+def test_T1_items_of_the_final_form_never_chosen_are_shown():
+    """Table S17 lists every item of the final index, with 0 if no round chose it."""
+    import make_supplementary as M
+    table = M.fold_items_table()
+    table = "\n".join(table) if isinstance(table, list) else str(table)
+    assert "SPSI-R, 6 & 0 & Yes" in table
+    assert "BHS, 14 & 0 & Yes" in table
+    assert table.count("& Yes") == 20

@@ -1540,13 +1540,145 @@
     }
   },
   {
+    "run_id": "S8",
+    "title": "Reliability of the source scales",
+    "script": "src/scale_reliability.py",
+    "script_sha256": "68f1031cd523097d20c434f343e0b09677a9e5b7efaef3a6c34ef807f4442834",
+    "seed": 42,
+    "notes": "Decision D18. The SPSI-R awaits its scoring key (D19). It does not change the index.",
+    "timestamp_utc": "2026-12-30T15:22:50+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.4.0-6-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff"
+    },
+    "outputs": {
+      "results/S8_scale_reliability.csv": {
+        "sha256": "fd5fd151221a0488a2d3874bb2d8554c4d3a1faaf56b0926f219c2a4788a4018",
+        "bytes": 1339,
+        "description": "D18: alpha and omega with intervals by school"
+      }
+    },
+    "findings": {
+      "PHQ-8: omega": {
+        "value": 0.8585,
+        "note": "95% CI 0.8425 to 0.8733; alpha 0.8575"
+      },
+      "GAD-7: omega": {
+        "value": 0.8722,
+        "note": "95% CI 0.8574 to 0.8858; alpha 0.8710"
+      },
+      "BHS: omega": {
+        "value": 0.8799,
+        "note": "95% CI 0.8695 to 0.8902; alpha 0.8764"
+      },
+      "CAPE-P15: omega": {
+        "value": 0.908,
+        "note": "95% CI 0.8984 to 0.9171; alpha 0.9052"
+      },
+      "ERQ-CA, cognitive reappraisal: omega": {
+        "value": 0.8299,
+        "note": "95% CI 0.8151 to 0.8450; alpha 0.8293"
+      },
+      "ERQ-CA, expressive suppression: omega": {
+        "value": 0.6784,
+        "note": "95% CI 0.6512 to 0.7081; alpha 0.6638"
+      },
+      "CBT-SQ, behavioral activation: omega": {
+        "value": 0.8342,
+        "note": "95% CI 0.8198 to 0.8477; alpha 0.8331"
+      },
+      "CBT-SQ, cognitive restructuring: omega": {
+        "value": 0.8427,
+        "note": "95% CI 0.8235 to 0.8564; alpha 0.8410"
+      },
+      "SIQ-JR: omega": {
+        "value": 0.9567,
+        "note": "95% CI 0.9528 to 0.9602; alpha 0.9532"
+      }
+    }
+  },
+  {
+    "run_id": "S9",
+    "title": "Origin of the final list",
+    "script": "src/final_list_origin.py",
+    "script_sha256": "220a970e4404651fca667df868b4281d11e672d4939c5f659ea0134e6517f1e5",
+    "seed": 42,
+    "notes": "Decision D20. Describes the selection; no performance is computed and the index does not change.",
+    "timestamp_utc": "2026-12-30T15:23:04+00:00",
+    "environment": {
+      "python": "3.12.16",
+      "platform": "Linux-7.4.0-6-cachyos-x86_64-with-glibc2.44",
+      "packages": {
+        "numpy": "2.5.3",
+        "pandas": "3.0.6",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "statsmodels": "0.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "inputs": {
+      "datos.csv": "df2b379ef64975bbdd35b6c4926adc1abfe552b1e74cf8576d0fb212348aa38f",
+      "src/_cohort.py": "00f2749c77e577989013864a7fe95b4b6bd8a021b8304f8df3732901182bf2ff",
+      "src/final_form.py": "b688e30bee61521251c3882c172886dfbf8320a2b77b3265a78d54227ed9b409",
+      "src/school_validation.py": "83e30d9bc19a98094cab2b38cfab6db3c8ac12dbf71c5d816c1d991c9526cd82",
+      "results/S7_items.csv": "064318c7ba2698a4a9b144807ad43224433c3fb57132b5cd38411b8be60c2c41"
+    },
+    "outputs": {
+      "results/S9_final_list_origin.csv": {
+        "sha256": "13463ddc5027b409eb42c7279477f8c0cf41344b3d3a062113a1a2555ba6696b",
+        "bytes": 631,
+        "description": "D20: the four lists"
+      },
+      "results/S9_watched_items.csv": {
+        "sha256": "0c55608ee9c4b84d5523c2eba7238da0c840d3a2eff67cb5cc660866c9e3e7dc",
+        "bytes": 1227,
+        "description": "D20: position and coefficient of the seven items examined"
+      }
+    },
+    "findings": {
+      "List a: items shared with the usual ones": {
+        "value": 14,
+        "note": "Training partition, C = 0.0494"
+      },
+      "List b: items shared with the usual ones": {
+        "value": 13,
+        "note": "Training partition, C = 0.0681"
+      },
+      "List c: items shared with the usual ones": {
+        "value": 17,
+        "note": "Whole sample, C = 0.0494"
+      },
+      "List d: items shared with the usual ones": {
+        "value": 17,
+        "note": "Whole sample, C = 0.0464"
+      },
+      "Reading fixed in D20": {
+        "value": "participants",
+        "note": "threshold of 17 of 20"
+      }
+    }
+  },
+  {
     "run_id": "SUPPL",
     "title": "Generation of the supplementary tables",
     "script": "src/make_supplementary.py",
-    "script_sha256": "3370f0e5bfe017fd9d272aee6e0edcab857b545ff4bfcc580db312da409ecfaa",
+    "script_sha256": "c60c3bff598c2fca454514424bee93abe904dc288f37891f0e0e9d161295e760",
     "seed": 42,
     "notes": "S1 documents the exclusion protocol; S2 the complete inventory of 35 predictors with bootstrap selection frequency added.",
-    "timestamp_utc": "2026-12-30T14:53:51+00:00",
+    "timestamp_utc": "2026-12-30T15:24:55+00:00",
     "environment": {
       "python": "3.12.16",
       "platform": "Linux-7.4.0-6-cachyos-x86_64-with-glibc2.44",
@@ -1586,8 +1718,8 @@
     },
     "outputs": {
       "../paper/psych-assessment/supplementary.tex": {
-        "sha256": "ce8258bf04aab857777a6f4cea96f40fd43b9c0c3bead6f0b55a50e9a9c07cbf",
-        "bytes": 40563,
+        "sha256": "890db23850afe89aef86b544611fb710e2d85720defe12777966835a6a8b9702",
+        "bytes": 42558,
         "description": "Supplementary tables"
       }
     },

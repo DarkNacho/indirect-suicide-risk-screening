@@ -1,0 +1,5 @@
+List,Participants,C,Usual items,Shared with the usual items,Shared with the final list,Enter,Leave
+a,Training partition,0.04935326607350617,20,14,20,,
+b,Training partition,0.06812920690579612,20,13,19,tto_familiar_previo,beck_9_0
+c,Whole sample,0.04935326607350617,20,17,14,beck_7_0; cape-p15_15_0; cape-pe15_13_0; erq_3_0; erq_5_0; tto_familiar_previo,beck_14_0; cape-p15_10_0; cape-p15_12_0; cape-p15_5_0; cape-p15_9_0; rps_6_0
+d,Whole sample,0.046415888336127774,20,17,14,beck_7_0; cape-p15_15_0; cape-pe15_13_0; erq_3_0; erq_5_0; tto_familiar_previo,beck_14_0; cape-p15_10_0; cape-p15_12_0; cape-p15_5_0; cape-p15_9_0; rps_6_0

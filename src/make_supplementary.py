@@ -7,7 +7,7 @@ S2  Complete inventory of the 35 active predictors, with beta, OR [95% CI], sign
 S4  Subset size, cross-validated inside training; S5 calibration; S6 alert levels of the
     108-variable model; S7 coding of "don't know" in the question that was left out.
 S8  Weights and points of each answer; S9 level and probability of each total.
-S10 and S11  Hold-out comparison with existing scales; S12 to S17 validation by school.
+S10 and S11  Hold-out comparison with existing scales; S12 to S17 validation by school; S18 reliability; S19 origin of the list.
 
 English renderings of the item content are kept in this file so that any
 revision of the wording is versioned alongside the code that produces the table.
@@ -407,6 +407,28 @@ def fold_items_table():
                     [f"{a} & {b}" for a, b in zip(rows[:half], rows[half:])])
 
 
+def reliability_table():
+    t = pd.read_csv("results/S8_scale_reliability.csv")
+    cell = lambda r, m: f"{r[m]:.3f} [{r[f'{m} CI95 low']:.3f}, {r[f'{m} CI95 high']:.3f}]"
+    rows = [f"{r['Scale']} & {r['Items']} & {cell(r, 'Alpha')} & {cell(r, 'Omega')}" for _, r in t.iterrows()]
+    return _section("Supplementary Table S18: Reliability of the scales in this sample",
+                    r"$N=1{,}539$. Cronbach's alpha and McDonald's omega from a one-factor model, with 95\% confidence intervals "
+                    r"from 2,000 resamples of schools. The SPSI-R is not included because its scoring key is being confirmed.",
+                    "lccc", r"\textbf{Scale} & \textbf{Items} & \textbf{Alpha [95\% CI]} & \textbf{Omega [95\% CI]}", rows)
+
+
+def list_origin_table():
+    t = pd.read_csv("results/S9_final_list_origin.csv")
+    rows = [f"{r['Participants']} & {r['C']:.4f} & {r['Shared with the usual items']} & {r['Shared with the final list']}"
+            for _, r in t.iterrows()]
+    return _section("Supplementary Table S19: Items chosen according to the sample and the regularisation",
+                    r"Number of the 20 items shared with the 20 variables chosen in more than half of the repetitions by school, and "
+                    r"with the final index. The first row is the final index. In each sample, the second value of $C$ was chosen in "
+                    r"folds by school. The repetitions by school use almost the whole sample, so some similarity with it is expected.",
+                    "lccc", r"\textbf{Participants} & \textbf{$C$} & \textbf{Shared with the repetitions} & "
+                    r"\textbf{Shared with the index}", rows)
+
+
 CONTEXT = {"BIO_Patient_Prior_Treatment": "Previous treatment", "BIO_Family_Prior_Treatment": "Family treatment",
            "BIO_Family_Attempt": "Suicide attempt in the family"}
 
@@ -555,7 +577,7 @@ def build():
     A(full_model_tiers())
     for table in (unknown_answer_table, scoring_table, totals_table, holdout_table, differences_table,
                   school_performance_table, school_differences_table, overlap_table, dimensions_table,
-                  age_table, fold_items_table):
+                  age_table, fold_items_table, reliability_table, list_origin_table):
         A(table())
 
     A(r"\section*{Supplementary Figure S3: Leave-one-school-out validation of the 108-variable model}")
